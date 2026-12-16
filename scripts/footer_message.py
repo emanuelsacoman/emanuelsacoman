@@ -5,11 +5,18 @@ from zoneinfo import ZoneInfo
 from html import escape
 import re
 import xml.etree.ElementTree as ET
+from special_dates import is_programmer_day, is_coffee_day
 
 ROOT = Path(__file__).resolve().parents[1]
 ZONE = ZoneInfo("America/Sao_Paulo")
 SEASONS = ("spring", "summer", "autumn", "winter")
 MESSAGE = re.compile(r'(<text id="season-message"[^>]*>)[^<]*(</text>)')
+PROGRAMMER_MESSAGE = "Happy Programmer's Day! Build something meaningful."
+COFFEE_MESSAGES = {
+    1: "International Coffee Day - a warm cup and a calm mind.",
+    2: "Good coffee, quiet moments and a little progress.",
+    3: "One more cup, one more idea. Enjoy the little things.",
+}
 SPECIAL = {
     (12, 19): "Let the little Christmas lights brighten your day.",
     (12, 20): "A season of kindness, warm lights and quiet moments.",
@@ -62,6 +69,10 @@ def message_for(now: datetime, season=None) -> str:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("An offset-aware datetime is required")
     local = now.astimezone(ZONE)
+    if is_programmer_day(local):
+        return PROGRAMMER_MESSAGE
+    if is_coffee_day(local):
+        return COFFEE_MESSAGES[local.day]
     special = SPECIAL.get((local.month, local.day))
     if special is not None:
         return special

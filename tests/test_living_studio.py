@@ -109,6 +109,29 @@ class LivingStudioTest(unittest.TestCase):
             self.assertEqual(holiday_for(start+timedelta(days=14, seconds=-1)), "new-year")
             self.assertEqual(holiday_for(start+timedelta(days=14)), "none")
 
+    def test_programmer_and_coffee_dates(self):
+        for year, september_day in ((2026,13), (2027,13), (2028,12), (2100,13)):
+            start = datetime(year,9,september_day,tzinfo=ZONE)
+            coffee = datetime(year,10,1,tzinfo=ZONE)
+            for instant, expected in (
+                (start-timedelta(seconds=1),"none"), (start,"programmer"),
+                (start+timedelta(days=1,seconds=-1),"programmer"),
+                (start+timedelta(days=1),"none"),
+                (coffee-timedelta(seconds=1),"none"), (coffee,"coffee"),
+                (coffee+timedelta(days=1),"coffee"), (coffee+timedelta(days=2),"coffee"),
+                (coffee+timedelta(days=3,seconds=-1),"coffee"),
+                (coffee+timedelta(days=3),"none"),
+            ):
+                self.assertEqual(holiday_for(instant),expected)
+                for season in PALETTES:
+                    with self.subTest(year=year,instant=instant,season=season):
+                        svg = render_studio(season,instant.astimezone(timezone.utc))["header-living.svg"]
+                        root = ET.fromstring(svg)
+                        ids = {el.get("id") for el in root.iter()}
+                        self.assertEqual("holiday-programmer" in ids,expected=="programmer")
+                        self.assertEqual("holiday-coffee" in ids,expected=="coffee")
+                        self.assertIn("Software Engineer",svg)
+
     def test_idempotence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

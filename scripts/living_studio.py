@@ -9,6 +9,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from detect_season import transitions, detect_season
+from special_dates import is_programmer_day, is_coffee_day
 
 ROOT = Path(__file__).resolve().parents[1]
 ZONE = ZoneInfo("America/Sao_Paulo")
@@ -33,6 +34,10 @@ def season_window(now):
 
 def holiday_for(local):
     day = (local.month, local.day)
+    if is_programmer_day(local):
+        return "programmer"
+    if is_coffee_day(local):
+        return "coffee"
     if day == (11, 3):
         return "birthday"
     if day == (10, 31):
@@ -121,7 +126,54 @@ def new_year_fireworks():
         bursts.append(f'<g transform="translate({x} {y})"><g class="star" style="animation-delay:-{i*1.3:.1f}s" stroke="{color}" stroke-width="1.1" stroke-linecap="round">{rays}</g></g>')
     return '<g id="holiday-fireworks">' + ''.join(bursts) + '</g>'
 
+def programmer_art(accent):
+    accent = "#" + accent
+    digits = ''.join(
+        f'<text x="{189+i*13}" y="{20+(i%2)*3}" fill="{accent}" opacity=".75" class="star" style="animation-delay:-{i*.27:.2f}s">{digit}</text>'
+        for i, digit in enumerate("00000001 00000000")
+        if digit != " "
+    )
+    return (
+        '<g id="holiday-programmer"><g font-family="monospace" font-size="10">'
+        + digits + '</g>'
+        '<text x="286" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#FFF0D6">Happy Programmer&apos;s Day!</text>'
+        '<g transform="translate(56 175)"><rect width="174" height="44" rx="2" fill="#131E26"/>'
+        '<g font-family="monospace" font-size="8.5" fill="#DDE9D8">'
+        f'<text x="8" y="12" fill="{accent}">// day 256</text>'
+        '<text x="8" y="24">const passion = true;</text>'
+        '<text x="8" y="36">build(something);</text></g>'
+        f'<rect x="112" y="28" width="4" height="9" rx="1" fill="{accent}" class="cursor"/></g>'
+        '<g transform="translate(505 213)"><rect x="-24" y="-16" width="48" height="36" rx="5" fill="#18282E" stroke="#D6D9C4"/>'
+        f'<text y="8" text-anchor="middle" font-family="monospace" font-size="18" font-weight="bold" fill="{accent}">256</text>'
+        '<path d="M-18 22H18" stroke="#BCA98D" stroke-width="2" stroke-linecap="round"/></g></g>'
+    )
+
+def coffee_art(accent):
+    accent = "#" + accent
+    beans = ''.join(
+        f'<g transform="translate({x} {y}) rotate({angle})"><ellipse rx="4.2" ry="6" fill="#A16A46" stroke="#E5B98A" stroke-width=".6"/><path d="M0-5Q-2-1 0 1T0 5" stroke="#503025" fill="none" stroke-width="1.2"/></g>'
+        for x,y,angle in ((478,229,-42),(486,234,25),(523,231,55),(532,234,-20))
+    )
+    return (
+        '<g id="holiday-coffee"><path d="M190 29H382" stroke="#D7A26A" stroke-opacity=".65"/>'
+        '<g transform="translate(274 17)"><ellipse rx="5" ry="8" fill="#A16A46" transform="rotate(28)"/><path d="M-2-6Q-4 0 2 6" stroke="#503025" fill="none" stroke-width="1.2"/></g>'
+        '<g transform="translate(293 17)"><ellipse rx="5" ry="8" fill="#C18A5D" transform="rotate(-28)"/><path d="M2-6Q4 0-2 6" stroke="#503025" fill="none" stroke-width="1.2"/></g>'
+        '<text x="286" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#F4D5A1">International Coffee Day</text>'
+        '<g transform="translate(505 221)"><ellipse cy="13" rx="22" ry="3" fill="#E7C49A"/>'
+        '<rect x="-15" y="-12" width="30" height="23" rx="5" fill="#C89160" stroke="#F4D5A1"/>'
+        '<path d="M15-7Q29-8 24 3L15 5" stroke="#E7C49A" stroke-width="3" fill="none"/>'
+        '<ellipse cy="-12" rx="15" ry="4" fill="#E7C49A"/><ellipse cy="-12" rx="12" ry="2.8" fill="#503025"/>'
+        f'<path d="M-5-1Q-5-7 0-5Q5-7 5-1Q0 4-5-1Z" fill="{accent}"/>'
+        '<g class="steam" fill="none" stroke="#FFF0D6" stroke-width="1.5" stroke-linecap="round">'
+        '<path d="M-5-18Q-14-26-5-34T-5-45"/><path d="M7-18Q16-26 7-34T7-45"/></g></g>'
+        + beans + '</g>'
+    )
+
 def holiday_art(kind, accent):
+    if kind == "programmer":
+        return programmer_art(accent)
+    if kind == "coffee":
+        return coffee_art(accent)
     if kind == "birthday":
         return birthday_art(accent)
     if kind == "halloween":

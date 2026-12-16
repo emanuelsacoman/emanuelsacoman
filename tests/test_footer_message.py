@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from footer_message import message_for, update_footers, PHRASES, SPECIAL, SEASONS
+from footer_message import message_for, update_footers, PHRASES, SPECIAL, SEASONS, PROGRAMMER_MESSAGE, COFFEE_MESSAGES
 
 class FooterTest(unittest.TestCase):
     def test_periods_and_timezone(self):
@@ -45,6 +45,20 @@ class FooterTest(unittest.TestCase):
             self.assertEqual(len(seen), 14)
             self.assertNotIn(message_for(start-timedelta(seconds=1)), seen)
             self.assertNotIn(message_for(start+timedelta(days=14)), seen)
+
+    def test_programmer_and_coffee_messages(self):
+        for year, day in ((2027,13),(2028,12),(2100,13)):
+            start = datetime(year,9,day,3,tzinfo=timezone.utc)
+            for season in SEASONS:
+                self.assertEqual(message_for(start,season),PROGRAMMER_MESSAGE)
+                self.assertEqual(message_for(start+timedelta(days=1,seconds=-1),season),PROGRAMMER_MESSAGE)
+                self.assertNotEqual(message_for(start-timedelta(seconds=1),season),PROGRAMMER_MESSAGE)
+                self.assertNotEqual(message_for(start+timedelta(days=1),season),PROGRAMMER_MESSAGE)
+                coffee = datetime(year,10,1,3,tzinfo=timezone.utc)
+                for i in range(3):
+                    self.assertEqual(message_for(coffee+timedelta(days=i),season),COFFEE_MESSAGES[i+1])
+                self.assertNotIn(message_for(coffee-timedelta(seconds=1),season),COFFEE_MESSAGES.values())
+                self.assertNotIn(message_for(coffee+timedelta(days=3),season),COFFEE_MESSAGES.values())
 
     def test_daily_rotation(self):
         now = datetime(2026, 8, 15, 15, tzinfo=timezone.utc)

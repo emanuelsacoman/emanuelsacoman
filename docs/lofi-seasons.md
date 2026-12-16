@@ -95,3 +95,15 @@ New Year's Eve and New Year's Day messages preserved. The normal theme
 returns January 2. The astronomical season and time-of-day cycle remain
 independent. The next successful scheduled run applies each transition;
 GitHub scheduling and image caching can delay visibility.
+
+## Programmer and Coffee editions
+
+Programmer's Day is the 256th local calendar day each year (September 13,
+or September 12 in leap years). The studio displays a special code screen,
+binary ornaments, a 256 desk plaque and a dedicated footer message.
+International Coffee Day starts on October 1, with an extended studio
+celebration through October 3 inclusive. Coffee beans, a steaming cup and
+three distinct daily footer messages mark the occasion. Both events use
+the shared rules in scripts/special_dates.py and Brasília time; the normal
+season and day/night animations continue, and the regular artwork returns
+on the next successful scheduled run after the event ends.
