@@ -103,7 +103,7 @@ def calendar_values(season, now):
 
 def render_template(template, values):
     out = TOKEN.sub(lambda m: values[m.group(1)], template)
-    if "{{" in out or "}}" in out:
+    if "{{" in out:
         raise ValueError("Unresolved living studio token")
     ET.fromstring(out)
     return out
