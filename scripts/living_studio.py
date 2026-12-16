@@ -9,6 +9,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from detect_season import transitions, detect_season
+from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, sky_label, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,7 +185,7 @@ def holiday_art(kind, accent):
         return new_year_art()
     return ""
 
-def header_values(season, now):
+def header_values(season, now, weather=None):
     local = now.astimezone(ZONE)
     period = period_for(local)
     p = PALETTES[season]
@@ -195,19 +196,25 @@ def header_values(season, now):
         "afternoon": (day1, day2, "0", "0", ".035", "0"),
         "evening": ("#735476", "#E9A47C", ".20", ".17", ".20", ".10"),
     }[period]
+    phase = moon_phase(now)
     if period == "night":
-        celestial = '<g id="moon"><circle cx="236" cy="39" r="26" fill="#DDE8F5" opacity=".12"/><circle cx="236" cy="39" r="17" fill="#EAF2FF"/><circle cx="243" cy="34" r="15" fill="#16213E"/></g>'
+        celestial = moon_svg(phase[0], phase[1])
         celestial += ''.join(f'<circle cx="{8+(i*47)%303}" cy="{5+(i*29)%75}" r="{1.2 if i%4==0 else .65}" fill="#F1F5F9" class="star" style="animation-delay:-{i*.21}s"/>' for i in range(24))
     else:
         x,y = {"morning":(70,65),"afternoon":(190,35),"evening":(245,85)}[period]
         celestial = f'<g id="sun"><circle cx="{x}" cy="{y}" r="34" fill="#FFDCA0" opacity=".18"/><circle cx="{x}" cy="{y}" r="23" fill="#FFF0C5"/></g>'
     outdoor = ""
-    if season == "summer" and period in ("evening","night"):
+    if season == "summer" and period in ("evening","night") and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
-    elif season == "summer":
+    elif season == "summer" and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = '<g class="cloud" fill="#F4CE71"><path d="M136 110q-8-10-9-1q0 6 9 2q9 4 9-2q-1-9-9 1Z"/><path d="M200 132q-6-8-7-1q0 5 7 2q7 3 7-2q-1-7-7 1Z"/></g>'
     if holiday_for(local) == "new-year" and period in ("evening", "night"):
         outdoor += new_year_fireworks()
+    if weather is not None and weather.code in RAIN | FOG | SNOW:
+        if period != "night":
+            top, bottom = "#778A9C", "#B2BCC5"
+        window = str(max(float(window), .18))
+    outdoor += weather_overlay(weather)
     # Seasonal object on the indoor shelf, not on the window plane.
     shelf = {
         "spring": '<path d="M96 16V5" stroke="#A8C69F"/><g fill="#E8A5B7"><circle cx="96" cy="3" r="4"/><circle cx="92" cy="6" r="3"/><circle cx="100" cy="6" r="3"/></g>',
@@ -216,7 +223,10 @@ def header_values(season, now):
         "winter": '<path d="M96 0V16M89 4L103 12M103 4L89 12" stroke="#BCD9E8" stroke-width="1.6"/>',
     }[season]
     return {
-        "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial,
+        "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
+        "SKY_STATUS":sky_label(now, weather, phase),
+        "SNOW_OPACITY":"1" if weather is not None and weather.code in SNOW else "0",
+        "WINTER_GROUND":"#D2E3ED" if weather is not None and weather.code in SNOW else "#556F70",
         "OUTDOOR_DETAILS":outdoor,"ROOM_SHADE":room,"WINDOW_SHADE":window,
         "LAMP_OPACITY":lamp,"LAMP_HALO":halo,
         "HOUR_ANGLE":f"{(local.hour%12)*30+local.minute*.5+local.second/120:.6f}",
@@ -245,22 +255,22 @@ def render_template(template, values):
     ET.fromstring(out)
     return out
 
-def render_studio(season, now, root=ROOT):
+def render_studio(season, now, root=ROOT, weather=None):
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("An offset-aware datetime is required")
     source = root / "templates" / "studio"
     return {
-        "header-living.svg":render_template((source / f"{season}.svg.template").read_text(encoding="utf-8"), header_values(season, now)),
+        "header-living.svg":render_template((source / f"{season}.svg.template").read_text(encoding="utf-8"), header_values(season, now, weather)),
         "calendar-living.svg":render_template((source / f"{season}-calendar.svg.template").read_text(encoding="utf-8"), calendar_values(season, now)),
     }
 
-def update_studio(now, selected, root=ROOT):
+def update_studio(now, selected, root=ROOT, weather=None):
     # All four previews stay synchronized, while the README selects one season.
     if selected not in PALETTES:
         raise ValueError("Unknown season")
     pending = []
     for season in PALETTES:
-        for name, new in render_studio(season, now, root).items():
+        for name, new in render_studio(season, now, root, weather).items():
             path = root / "assets" / "seasons" / season / name
             if not path.exists() or path.read_text(encoding="utf-8") != new:
                 pending.append((path,new))

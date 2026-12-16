@@ -107,3 +107,20 @@ three distinct daily footer messages mark the occasion. Both events use
 the shared rules in scripts/special_dates.py and Brasília time; the normal
 season and day/night animations continue, and the regular artwork returns
 on the next successful scheduled run after the event ends.
+
+## Real sky and weather
+
+PyEphem computes illuminated lunar fraction and waxing/waning for the render
+instant. The phase appears in the status strip all day; the nighttime moon
+uses a stylized southern-hemisphere orientation, not its precise position or
+visibility above the horizon. Open-Meteo current weather model data for rounded
+Araguari, MG city-center coordinates is fetched once per live run (no key,
+10-second timeout). The status strip credits Open-Meteo and displays the model
+time and temperature. Cloud, rain, fog, snow and thunderstorm motifs respond
+to WMO weather codes and cloud coverage, clipped within the window. Winter snow
+is conditional, not a fixed seasonal effect. No exact personal location is
+used. Failed, stale or malformed responses display Weather unavailable and
+retain seasonal scenery without inventing a temperature or precipitation.
+Historical --at previews and tests are offline. No new schedules are needed;
+the existing 15-minute schedule updates the phase and weather. Model estimates,
+GitHub scheduling and caches may lag actual conditions.
