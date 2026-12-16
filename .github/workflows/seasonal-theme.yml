@@ -1,0 +1,89 @@
+name: Lofi Seasons — update profile
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    branches:
+      - feature/lofi-seasons
+      - main
+    paths:
+      - '.github/workflows/seasonal-theme.yml'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'templates/**'
+      - 'assets/seasons/**'
+      - 'requirements-seasons.txt'
+  workflow_dispatch:
+    inputs:
+      season:
+        description: 'Preview a season; automatic runs restore the astronomical season'
+        type: choice
+        default: auto
+        options:
+          - auto
+          - spring
+          - summer
+          - autumn
+          - winter
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lofi-seasons-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/feature/lofi-seasons' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install astronomy dependency
+        run: python -m pip install -r requirements-seasons.txt
+      - name: Validate all four themes and astronomical transitions
+        run: python -m unittest discover -s tests -v
+      - name: Refresh the four contribution animations
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            assets/seasons/spring/snake.svg?palette=github-dark&color_snake=#F2BAC7&color_dots=#21352E,#3B5546,#648A64,#A8C69F,#E8A5B7
+            assets/seasons/summer/snake.svg?palette=github-dark&color_snake=#F4CE71&color_dots=#17353E,#285A62,#398A82,#91C9A5,#F4CE71
+            assets/seasons/autumn/snake.svg?palette=github-dark&color_snake=#F3CB86&color_dots=#2D211D,#674432,#A75E3B,#D48C4E,#F0BD73
+            assets/seasons/winter/snake.svg?palette=github-dark&color_snake=#EAF2FF&color_dots=#172438,#2C4562,#4B708D,#7797B5,#BCD9E8
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate generated snakes and render the selected theme
+        env:
+          SELECTED_SEASON: ${{ inputs.season || 'auto' }}
+        run: |
+          python - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          for path in pathlib.Path("assets/seasons").glob("*/snake.svg"):
+              data = path.read_text(encoding="utf-8")
+              ET.fromstring(data)
+              if "@keyframes" not in data:
+                  raise ValueError(f"Missing animation: {path}")
+          PY
+          python -m unittest discover -s tests -v
+          python scripts/update_theme.py --season "$SELECTED_SEASON"
+      - name: Commit only changed generated files to the triggering branch
+        shell: bash
+        run: |
+          git add -- README.md assets/seasons/{spring,summer,autumn,winter}/snake.svg
+          if git diff --cached --quiet; then
+            echo "No changes needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(profile): update seasonal theme and contribution animations"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

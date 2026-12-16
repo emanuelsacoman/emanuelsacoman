@@ -1,0 +1,78 @@
+{
+  "spring": {
+    "label": "Spring",
+    "bg1": "21352E",
+    "bg2": "435C49",
+    "bg3": "536C5A",
+    "title": "F6D5DC",
+    "text": "FFF4E6",
+    "icon": "E8A5B7",
+    "border": "A8C69F",
+    "ring": "F2BAC7",
+    "snake": "F2BAC7",
+    "dots": [
+      "21352E",
+      "3B5546",
+      "648A64",
+      "A8C69F",
+      "E8A5B7"
+    ]
+  },
+  "summer": {
+    "label": "Summer",
+    "bg1": "17353E",
+    "bg2": "286374",
+    "bg3": "315D4F",
+    "title": "F4CE71",
+    "text": "FFF1CF",
+    "icon": "91D6D7",
+    "border": "48B5C1",
+    "ring": "F4CE71",
+    "snake": "F4CE71",
+    "dots": [
+      "17353E",
+      "285A62",
+      "398A82",
+      "91C9A5",
+      "F4CE71"
+    ]
+  },
+  "autumn": {
+    "label": "Autumn",
+    "bg1": "2D211D",
+    "bg2": "5D392A",
+    "bg3": "514534",
+    "title": "F6C98C",
+    "text": "F4E3CD",
+    "icon": "DA9457",
+    "border": "B77D50",
+    "ring": "E7AD62",
+    "snake": "F3CB86",
+    "dots": [
+      "2D211D",
+      "674432",
+      "A75E3B",
+      "D48C4E",
+      "F0BD73"
+    ]
+  },
+  "winter": {
+    "label": "Winter",
+    "bg1": "172438",
+    "bg2": "344A65",
+    "bg3": "3B5874",
+    "title": "BCD9E8",
+    "text": "F2F6FA",
+    "icon": "A7C9E5",
+    "border": "7797B5",
+    "ring": "D8E8F1",
+    "snake": "EAF2FF",
+    "dots": [
+      "172438",
+      "2C4562",
+      "4B708D",
+      "7797B5",
+      "BCD9E8"
+    ]
+  }
+}
