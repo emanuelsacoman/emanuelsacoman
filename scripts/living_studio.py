@@ -15,7 +15,7 @@ from wind_conditions import wind_css
 from easter_eggs import egg_art, foreground_egg_art, CSS as EGG_CSS
 from room_environment import thermal_mode, appliance_art, drink_art, glass_art, shadow_art, CSS as ROOM_CSS
 from lunar_conditions import lunar_sky, moon_window_position, lunar_position_label, lunar_events_label
-from solar_conditions import solar_period, solar_state, solar_lighting, sun_window_position, solar_summary
+from solar_conditions import solar_period, solar_state, solar_lighting, sun_window_position, solar_summary, mix_color
 
 ROOT = Path(__file__).resolve().parents[1]
 ZONE = ZoneInfo("America/Sao_Paulo")
@@ -207,18 +207,26 @@ def header_values(season, now, weather=None):
     if moon.above_horizon:
         x, y = moon_window_position(moon)
         celestial += moon_svg(phase[0], phase[1], x, y, daylight=state=="Daylight")
+    if weather is not None:
+        visibility = max(.12, 1-.86*weather.cloud/100)
+        if weather.code in RAIN | FOG | SNOW:
+            visibility *= .55
+        celestial = f'<g id="celestial-visibility" opacity="{visibility:.3f}">{celestial}</g>'
     indoor_eggs, sky_eggs = egg_art(now, state, weather, p["icon"])
     celestial += sky_eggs
     outdoor = ""
-    if season == "summer" and period in ("evening","night") and (weather is None or weather.code not in RAIN | FOG | SNOW):
+    if season == "summer" and state in ("Civil dusk","Night") and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
-    elif season == "summer" and (weather is None or weather.code not in RAIN | FOG | SNOW):
+    elif season == "summer" and state == "Daylight" and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = '<g class="cloud" fill="#F4CE71"><path d="M136 110q-8-10-9-1q0 6 9 2q9 4 9-2q-1-9-9 1Z"/><path d="M200 132q-6-8-7-1q0 5 7 2q7 3 7-2q-1-7-7 1Z"/></g>'
-    if holiday_for(local) == "new-year" and period in ("evening", "night"):
+    if holiday_for(local) == "new-year" and state in ("Civil dusk", "Night"):
         outdoor += new_year_fireworks()
     if weather is not None and weather.code in RAIN | FOG | SNOW:
-        if state == "Daylight":
-            top, bottom = "#778A9C", "#B2BCC5"
+        # Blend storm tint with solar light, avoiding a hard color jump at sunrise.
+        from solar_conditions import sun_altitude
+        daylight = max(0,min(1,(sun_altitude(now)+6)/18))
+        top = mix_color(top,"#778A9C",daylight*.8)
+        bottom = mix_color(bottom,"#B2BCC5",daylight*.8)
         window = str(max(float(window), .18))
     outdoor += foreground_egg_art(now, state, weather)
     outdoor += weather_overlay(weather)
@@ -256,7 +264,7 @@ def calendar_values(season, now):
     preview = season != active
     return {
         "SEASON_LABEL":f'{PALETTES[season]["label"]} {local.year}' + (" · preview" if preview else ""),
-        "COUNTDOWN":f'{days} {"day" if days == 1 else "days"} until {following[1]}',
+        "COUNTDOWN":(f"Active {active} · " if preview else "") + f'{days} {"day" if days == 1 else "days"} until {following[1]}',
         "PROGRESS":str(int(progress)),"PERIOD":solar_summary(local),
         "LUNAR_POSITION":lunar_position_label(lunar_sky(now)),
         "LUNAR_EVENTS":lunar_events_label(lunar_sky(now)),

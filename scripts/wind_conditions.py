@@ -20,7 +20,7 @@ def wind_label(weather):
         direction = COMPASS[int((weather.wind_direction+22.5)//45)%8]
         label = f"Wind {weather.wind_speed:.0f} km/h {direction}"
     if weather.wind_gust is not None:
-        label += f" · Gust {weather.wind_gust:.0f}"
+        label += f" · Gust {weather.wind_gust:.0f} km/h"
     return label
 
 @dataclass(frozen=True)
@@ -39,6 +39,8 @@ def wind_motion(weather):
     # Meteorological bearing is where wind comes FROM, not where it goes.
     # East is right in this artistic scene, so wind FROM east moves left.
     component = -math.sin(math.radians(weather.wind_direction)) if weather.wind_direction is not None else 0
+    if abs(component) < 1e-10:
+        component = 0
     drift = component * min(125, speed*2)
     bend = component * min(10,speed*.15)
     swing = min(5,speed*.07+max(0,gust-speed)*.09)

@@ -23,9 +23,9 @@ def render(season: str, root: Path = ROOT) -> str:
         raise ValueError("Expected 21 distinct seasonal assets")
     for asset in assets:
         path = root / asset
-        ET.parse(path)
         if not path.is_file():
             raise FileNotFoundError(path)
+        ET.parse(path)
     return content
 
 def write_readme(season: str, root: Path = ROOT) -> bool:

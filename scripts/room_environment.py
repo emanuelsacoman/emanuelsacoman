@@ -64,6 +64,8 @@ def condensation_strength(weather, state):
     if weather.code in RAIN | FOG | SNOW:
         cooling += 1
     glass_temp = weather.temperature - cooling
+    if weather.dew_point < glass_temp:
+        return 0
     return max(0,min(1,(weather.dew_point-glass_temp)/3 + .15))
 
 def glass_art(weather, state):

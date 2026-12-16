@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 import math
 import ephem
-from solar_conditions import observer_at, as_local
+from solar_conditions import observer_at, as_local, project_sky
 from sky_conditions import ZONE
 
 @dataclass(frozen=True)
@@ -36,13 +36,11 @@ def lunar_sky(now):
 
 def moon_window_position(sky):
     """Project the whole sky onto an artistic east-west window, not a camera FOV."""
-    alt = max(0,min(90,sky.altitude))
-    east = math.sin(math.radians(sky.azimuth))*math.cos(math.radians(alt))
-    return round(160+128*east,2),round(87-63*alt/90,2)
+    return project_sky(sky.altitude,sky.azimuth)
 
 def lunar_position_label(sky):
     status = "Above horizon" if sky.above_horizon else "Below horizon"
-    return f"Moon · {status} · Alt {sky.altitude:.0f}° · Az {sky.azimuth:.0f}°"
+    return f"Moon · {status} · Alt {sky.altitude:.0f}° · Az {round(sky.azimuth)%360}°"
 
 def lunar_events_label(sky):
     return f"Next moonrise {sky.next_rise:%d %b %H:%M} · Moonset {sky.next_set:%d %b %H:%M} BRT"

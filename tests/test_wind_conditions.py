@@ -21,7 +21,7 @@ class WindConditionsTest(unittest.TestCase):
     def test_parse_and_missing_fields(self):
         w=parse_weather(self.payload,self.now)
         self.assertEqual((w.wind_speed,w.wind_direction,w.wind_gust),(20,90,40))
-        self.assertEqual(wind_label(w),"Wind 20 km/h E · Gust 40")
+        self.assertEqual(wind_label(w),"Wind 20 km/h E · Gust 40 km/h")
         self.payload["current"]["wind_direction_10m"]=361
         self.payload["current"]["wind_gusts_10m"]=float("nan")
         w=parse_weather(self.payload,self.now)
@@ -68,7 +68,7 @@ class WindConditionsTest(unittest.TestCase):
             exterior=next(el for el in root.iter() if el.get("id")=="outdoor-scene")
             self.assertEqual(exterior.get("clip-path"),"url(#outside)")
             self.assertEqual(sum(el.get("class")=="sway" for el in exterior.iter()),4)
-            self.assertIn("Wind 20 km/h E · Gust 40",svg)
+            self.assertIn("Wind 20 km/h E · Gust 40 km/h",svg)
             self.assertIn("#outdoor-scene .fall",svg)
             self.assertIn("translate(-40.00px,205px)",svg)
             self.assertIn('d="M0 0l-2.54 13"',svg)

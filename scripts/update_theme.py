@@ -13,6 +13,8 @@ def main():
     parser.add_argument("--at", help="Optional offset-aware ISO-8601 instant for local testing")
     args = parser.parse_args()
     now = datetime.fromisoformat(args.at.replace("Z", "+00:00")) if args.at else datetime.now(timezone.utc)
+    if now.tzinfo is None or now.utcoffset() is None:
+        parser.error("--at requires an explicit UTC offset or Z")
     selected = detect_season(now) if args.season == "auto" else args.season
     weather = fetch_weather(now) if not args.at else None
     studio_changed = update_studio(now, selected, weather=weather)

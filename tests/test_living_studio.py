@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from living_studio import render_studio, update_studio, period_for, season_window, header_values, calendar_values, holiday_for, ZONE, PALETTES
 from detect_season import transitions
-from solar_conditions import solar_day
+from solar_conditions import solar_day, solar_state
 from lunar_conditions import lunar_sky
 
 class LivingStudioTest(unittest.TestCase):
@@ -103,7 +103,7 @@ class LivingStudioTest(unittest.TestCase):
                             ids = {el.get("id") for el in root.iter()}
                             self.assertEqual("holiday-christmas" in ids, expected == "christmas")
                             self.assertEqual("holiday-new-year" in ids, expected == "new-year")
-                            self.assertEqual("holiday-fireworks" in ids, expected == "new-year" and period_for(now) in ("evening","night"))
+                            self.assertEqual("holiday-fireworks" in ids, expected == "new-year" and solar_state(now) in ("Civil dusk","Night"))
                             if "holiday-fireworks" in ids:
                                 outdoor = next(el for el in root.iter() if el.get("clip-path") == "url(#outside)")
                                 self.assertTrue(any(el.get("id") == "holiday-fireworks" for el in outdoor.iter()))

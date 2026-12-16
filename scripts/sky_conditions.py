@@ -46,8 +46,11 @@ class Weather:
 
 def parse_weather(payload, now):
     c = payload["current"]
-    timestamp = datetime.fromisoformat(c["time"]).replace(tzinfo=timezone.utc)
-    if abs((now.astimezone(timezone.utc)-timestamp).total_seconds()) > 5400:
+    timestamp = datetime.fromisoformat(c["time"])
+    timestamp = (timestamp.replace(tzinfo=timezone.utc) if timestamp.tzinfo is None
+                 else timestamp.astimezone(timezone.utc))
+    age = (now.astimezone(timezone.utc)-timestamp).total_seconds()
+    if age > 5400 or age < -900:
         raise ValueError("Stale model time")
     code, temp, cloud = c["weather_code"], c["temperature_2m"], c["cloud_cover"]
     if type(code) is not int or code not in CODES:

@@ -3,7 +3,7 @@
 The profile follows the astronomical seasons of the Southern Hemisphere (Brazil).
 PyEphem calculates the UTC instants of the March and September equinoxes and
 June and December solstices; these map to autumn, spring, winter and summer.
-No fixed day-of-month or remote weather API is used.
+Season boundaries are calculated offline; current weather uses Open-Meteo.
 
 - Source: `templates/README.template.md` and `scripts/palettes.json`.
 - Themes: `assets/seasons/{spring,summer,autumn,winter}`.
@@ -20,11 +20,10 @@ No fixed day-of-month or remote weather API is used.
   the previous published README intact.
 - GitHub may delay scheduled runs and cache images. A transition is not
   guaranteed to display at the exact astronomical instant.
-- The winter snow and other scenery are artistic seasonal motifs, not
-  predictions of Brazilian weather. The window animations are clipped to the
+- Snow is conditional on weather data; other seasonal scenery remains artistic. The window animations are clipped to the
   exterior; the frame and indoor objects are rendered above them.
 
-## Cozy Developer Studio
+## Cozy Developer Studio (historical design)
 
 The four headers show only the name and Software Engineer, with animated desk
 ornaments and the original exterior-only seasonal particles. Projects are
@@ -38,7 +37,7 @@ The message is updated only when it changes, and the workflow still runs on
 qualifying preview-branch pushes. Scheduled runs and image caches may delay
 visibility; the footer is not a live clock.
 
-## Living Studio V3
+## Living Studio V3 (historical design)
 
 The 4 seasons combine with 4 Brasília time periods (16 scenes). The immutable
 SVG templates are rendered on each run; the sky, sun or moon, stars, room
@@ -50,8 +49,8 @@ mode (a preview label distinguishes a non-current season). Cards for six
 projects and the calendar have CSS light/dark variants; GitHub's rendering
 context determines whether the preference is inherited. The artwork remains
 seasonal and is independent of the viewer's theme. The clock shows the last
-rendered Brasília time, not a live clock. No location or weather API is used.
-The same four daily scheduled runs update all assets, with no commit if the
+rendered Brasília time, not a live clock. At that version no weather API was used; see later sections.
+At that version four daily scheduled runs updated all assets, with no commit if the
 resulting files are unchanged. Project links point only to public resources;
 private repositories are not linked. The original biography and game media
 remain intact.
@@ -203,3 +202,22 @@ owl and portal require night and acceptable sky conditions; ghost requires
 night; ladybug can appear all day. Missing weather permits artistic sky events.
 No cat or rainbow was added. All effects respect reduced motion; no new
 schedule, dependency or weather request is required.
+
+## Integration audit — 2026-12-16
+
+Current behavior overrides historical sections above. Solar and lunar bodies
+share the same east-right artistic projection; shadow direction is opposite
+the sun. Rain/fog/snow/cloud cover attenuates celestial artwork. Summer
+butterflies require daylight; fireflies and festive fireworks require dusk
+or night. Condensation requires the estimated glass to be at or below dew
+point. Weather timestamps preserve supplied offsets and reject future data
+beyond 15 minutes or data older than 90 minutes. The calendar identifies
+active-season progress in noncurrent previews. Gust units are explicit.
+The legacy output-branch snake schedule is corrected from every minute in two
+hours to twice daily, at 00:07 and 12:07 UTC; the four seasonal snakes retain
+their existing schedule. Checkout/setup-python use Node-24-compatible v6.
+The workflow validates the generated output after rendering; the asset audit
+parses all seasonal SVGs and verifies the current README against its template.
+The integration matrix forces all rare events across seasons, weather and
+celebrations. Browser rendering, external widgets and GitHub cache timing
+remain outside the offline validation contract.

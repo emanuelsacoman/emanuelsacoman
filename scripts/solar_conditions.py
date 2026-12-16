@@ -104,13 +104,15 @@ def solar_lighting(now, palette):
     return (*colors, f"{.43*darkness:.3f}", f"{.34*darkness:.3f}",
             f"{.035+.245*darkness:.3f}", f"{.14*darkness:.3f}")
 
+def project_sky(altitude, azimuth):
+    """Shared artistic sky projection: east is right, west is left."""
+    alt = max(0,min(90,altitude))
+    east = math.sin(math.radians(azimuth))*math.cos(math.radians(alt))
+    return round(160+128*east,2),round(87-63*alt/90,2)
+
 def sun_window_position(now):
-    """Map real altitude and daily solar progress to the stylized window."""
-    local = now.astimezone(ZONE)
-    day = solar_day(local.date())
-    progress = max(0,min(1,(local-day.sunrise)/(day.sunset-day.sunrise)))
-    altitude = max(0,min(90,sun_altitude(now)))
-    return round(32+256*progress,2),round(94-70*altitude/90,2)
+    sun = ephem.Sun(observer_at(now))
+    return project_sky(math.degrees(float(sun.alt)),math.degrees(float(sun.az)))
 
 def solar_summary(now):
     local = now.astimezone(ZONE)

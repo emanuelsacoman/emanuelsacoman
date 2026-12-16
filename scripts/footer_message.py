@@ -29,7 +29,7 @@ SPECIAL = {
     (12, 29): "Leave room for new dreams and new ideas.",
     (12, 30): "Almost a new chapter. Take a quiet moment.",
     (11, 3): "Another trip around the sun. Happy birthday, Emanuel!",
-    (10, 31): "A cozy Halloween, with a little autumn magic.",
+    (10, 31): "A cozy Halloween, with a little nighttime magic.",
     (1, 1): "Happy New Year! A fresh page, a new beginning.",
     (12, 24): "A quiet Christmas Eve, filled with warmth.",
     (12, 25): "Merry Christmas! Enjoy the little moments.",

@@ -48,5 +48,5 @@ class SolarConditionsTest(unittest.TestCase):
                     self.assertIn(f"Set {day.sunset:%H:%M}",assets["calendar-living.svg"])
             self.assertGreater(float(solar_lighting(day.dawn-timedelta(minutes=1),SKY[season])[4]),
                                float(solar_lighting(day.noon,SKY[season])[4]))
-        self.assertLess(sun_window_position(day.sunrise)[0],sun_window_position(day.sunset)[0])
+        self.assertGreater(sun_window_position(day.sunrise)[0],sun_window_position(day.sunset)[0])
         self.assertLess(sun_window_position(day.noon)[1],sun_window_position(day.sunrise)[1])
