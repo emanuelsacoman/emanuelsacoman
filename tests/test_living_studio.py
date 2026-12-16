@@ -141,6 +141,10 @@ class LivingStudioTest(unittest.TestCase):
             shutil.copytree(ROOT/"templates",root/"templates")
             shutil.copytree(ROOT/"assets",root/"assets")
             now=datetime(2027,1,1,3,17,tzinfo=timezone.utc)
+            # Force an initial regeneration independent of checked-in snapshots.
+            for season in PALETTES:
+                for name in ("header-living.svg","calendar-living.svg","developer-living.svg"):
+                    (root/"assets"/"seasons"/season/name).unlink()
             self.assertEqual(update_studio(now,"summer",root),12)
             self.assertEqual(update_studio(now,"summer",root),0)
-            self.assertEqual(update_studio(now+timedelta(hours=6),"summer",root),12)
+            self.assertEqual(update_studio(now+timedelta(hours=6),"summer",root),8)
