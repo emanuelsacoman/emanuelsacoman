@@ -75,3 +75,11 @@ Workflow delays, image caching and reopening the page can therefore introduce
 an offset. A truly synchronized clock on every page load would require a
 separately hosted dynamic service; this repository does not deploy one.
 Scheduled updates still require merging into the default branch.
+
+## Birthday edition
+
+Every November 3 in America/Sao_Paulo, a pastel garland, subtle animated
+sparkles and a small candlelit cake decorate the studio. The footer displays
+`Another trip around the sun. Happy birthday, Emanuel!`. The normal season,
+clock and day/night cycle continue unchanged. The next scheduled run on
+November 4 removes the birthday decorations. No birth year or age is used.

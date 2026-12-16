@@ -11,6 +11,7 @@ ZONE = ZoneInfo("America/Sao_Paulo")
 SEASONS = ("spring", "summer", "autumn", "winter")
 MESSAGE = re.compile(r'(<text id="season-message"[^>]*>)[^<]*(</text>)')
 SPECIAL = {
+    (11, 3): "Another trip around the sun. Happy birthday, Emanuel!",
     (10, 31): "A cozy Halloween, with a little autumn magic.",
     (1, 1): "Happy New Year! A fresh page, a new beginning.",
     (12, 24): "A quiet Christmas Eve, filled with warmth.",

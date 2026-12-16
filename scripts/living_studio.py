@@ -33,6 +33,8 @@ def season_window(now):
 
 def holiday_for(local):
     day = (local.month, local.day)
+    if day == (11, 3):
+        return "birthday"
     if day == (10, 31):
         return "halloween"
     if day in ((12, 24), (12, 25)):
@@ -41,7 +43,40 @@ def holiday_for(local):
         return "new-year"
     return "none"
 
+def birthday_art(accent):
+    """Small indoor celebration, kept clear of the name, clock and window."""
+    accent = "#" + accent
+    garland = '<path d="M185 13Q285 36 395 13" fill="none" stroke="#F4D5A1" stroke-width="1.2"/>'
+    for i, color in enumerate((accent, "#F4D5A1", "#E8A5B7", "#A8C69F", accent, "#F4D5A1", "#E8A5B7")):
+        x = 194 + i * 31
+        y = 13 + 11 * math.sin((i + 1) * math.pi / 8)
+        garland += f'<path d="M{x} {y:.1f}l12 1 -7 10Z" fill="{color}"/>'
+    sparkles = ''.join(
+        f'<g class="star" style="animation-delay:-{i*.7:.1f}s" transform="translate({x} {y})">'
+        f'<path d="M0-3V3M-3 0H3" stroke="{color}" stroke-width="1.2" stroke-linecap="round"/></g>'
+        for i, (x, y, color) in enumerate(((179,34,accent),(405,31,"#F4D5A1"),(420,16,accent),(166,10,"#F4D5A1")))
+    )
+    cake = (
+        '<g transform="translate(503 223)">'
+        '<ellipse cy="13" rx="27" ry="4" fill="#15231F" opacity=".35"/>'
+        '<rect x="-25" y="8" width="50" height="4" rx="2" fill="#F4D5A1"/>'
+        '<rect x="-19" y="-10" width="38" height="18" rx="4" fill="#B98067"/>'
+        '<path d="M-19-9H19V-3Q13 2 7-3Q0 4-7-3Q-13 2-19-3Z" fill="#FFF4E6"/>'
+        '<path d="M-13 4H13" stroke="#F4D5A1" stroke-width="2" stroke-dasharray="2 4"/>'
+        '<rect x="-2" y="-22" width="4" height="12" rx="1" fill="#E8A5B7"/>'
+        '<path d="M-2-18L2-16M-2-13L2-11" stroke="#FFF4E6" stroke-width=".8"/>'
+        '<g class="star"><ellipse cy="-27" rx="7" ry="9" fill="#F4CE71" opacity=".18"/>'
+        '<path d="M0-32Q7-23 0-23Q-6-23 0-32Z" fill="#FFD782"/></g></g>'
+    )
+    return (
+        '<g id="holiday-birthday">' + garland + sparkles
+        + '<text x="290" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#F4D5A1">Happy Birthday!</text>'
+        + cake + '</g>'
+    )
+
 def holiday_art(kind, accent):
+    if kind == "birthday":
+        return birthday_art(accent)
     if kind == "halloween":
         return '<g id="holiday-halloween" transform="translate(237 25)"><ellipse cx="14" cy="10" rx="14" ry="9" fill="#E68C48"/><ellipse cx="14" cy="10" rx="8" ry="9" fill="none" stroke="#B85B32"/><path d="M14 1V-3" stroke="#83A67C" stroke-width="3"/><path d="M6 7l3-3 3 3M16 7l3-3 3 3M9 13q5 4 10 0" fill="#38241F"/></g>'
     if kind == "christmas":

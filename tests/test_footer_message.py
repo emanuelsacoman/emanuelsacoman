@@ -21,6 +21,16 @@ class FooterTest(unittest.TestCase):
         self.assertEqual(message_for(datetime(2027, 1, 1, 3, tzinfo=timezone.utc)), SPECIAL[(1, 1)])
         self.assertEqual(message_for(datetime(2027, 1, 1, 2, 59, tzinfo=timezone.utc)), SPECIAL[(12, 31)])
 
+    def test_birthday_footer_local_midnight(self):
+        for year in (2027, 2028, 2030):
+            start = datetime(year, 11, 3, 3, tzinfo=timezone.utc)
+            end = start + timedelta(days=1)
+            for season in SEASONS:
+                self.assertEqual(message_for(start, season), SPECIAL[(11, 3)])
+                self.assertEqual(message_for(end-timedelta(seconds=1), season), SPECIAL[(11, 3)])
+                self.assertNotEqual(message_for(start-timedelta(seconds=1), season), SPECIAL[(11, 3)])
+                self.assertNotEqual(message_for(end, season), SPECIAL[(11, 3)])
+
     def test_daily_rotation(self):
         now = datetime(2026, 8, 15, 15, tzinfo=timezone.utc)
         self.assertNotEqual(message_for(now), message_for(now + timedelta(days=1)))

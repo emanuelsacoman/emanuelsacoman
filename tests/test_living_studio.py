@@ -70,6 +70,20 @@ class LivingStudioTest(unittest.TestCase):
             if kind!="none":
                 self.assertIn("holiday-"+kind,header_values("summer",local)["HOLIDAY"])
 
+    def test_birthday_annual_local_boundary(self):
+        for year in (2027, 2028, 2030):
+            start = datetime(year, 11, 3, 0, tzinfo=ZONE)
+            end = start + timedelta(days=1)
+            for instant, expected in ((start-timedelta(seconds=1), False), (start, True),
+                                      (end-timedelta(seconds=1), True), (end, False)):
+                for season in PALETTES:
+                    with self.subTest(year=year, instant=instant, season=season):
+                        header = render_studio(season, instant.astimezone(timezone.utc))["header-living.svg"]
+                        self.assertEqual('id="holiday-birthday"' in header, expected)
+                        self.assertEqual("Happy Birthday!" in header, expected)
+                        self.assertIn("Software Engineer", header)
+                        ET.fromstring(header)
+
     def test_idempotence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
