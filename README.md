@@ -1,10 +1,6 @@
 <!-- Generated from templates/README.template.md; edit the template, not this file. Theme: Spring -->
 <div align="center">
-  <img src="./assets/seasons/spring/header.svg" width="100%" alt="Emanuel Sacoman — Software Engineer, Substation Programmer, Web Development" />
-</div>
-
-<div align="center">
-  <img height="200" src="https://nerdlicious.com.br/wp-content/uploads/2023/06/Irmao-do-Jorel-e-o-Jogo-Mais-Importante-da-Galaxia-gameplay-1.gif"  />
+  <img src="./assets/seasons/spring/header-studio.svg" width="100%" alt="Emanuel Sacoman — Software Engineer" />
 </div>
 
 <div align="center">
@@ -38,16 +34,11 @@
   • 🚀 Always exploring new technologies to turn ideas into impactful digital experiences.
 </p>
 
-<h3 align="left"><img src="./assets/seasons/spring/section-tools.svg" width="100%" alt="🛠️ Languages and tools" /></h3>
-
-<br clear="both">
-
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=emanuelsacoman&hide_title=false&hide_rank=false&show_icons=true&include_all_commits=true&count_private=true&disable_animations=false&theme=transparent&amp;bg_color=35,21352E,435C49&amp;title_color=F6D5DC&amp;text_color=FFF4E6&amp;icon_color=E8A5B7&amp;border_color=A8C69F&amp;ring_color=F2BAC7&locale=en&hide_border=false&order=1" height="150" alt="stats graph"  />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs?username=emanuelsacoman&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=6&theme=transparent&amp;bg_color=35,21352E,536C5A&amp;title_color=F6D5DC&amp;text_color=FFF4E6&amp;icon_color=E8A5B7&amp;border_color=A8C69F&amp;ring_color=F2BAC7&hide_border=false&order=2" height="150" alt="languages graph"  />
+  <img height="200" src="https://nerdlicious.com.br/wp-content/uploads/2023/06/Irmao-do-Jorel-e-o-Jogo-Mais-Importante-da-Galaxia-gameplay-1.gif"  />
 </div>
 
-<br clear="both">
+<h3 align="left"><img src="./assets/seasons/spring/section-tools.svg" width="100%" alt="🛠️ Languages and tools" /></h3>
 
 <div align="center">
   <img src="./assets/seasons/spring/tech-ionic.svg" width="12.5%" alt="Ionic" />
@@ -59,25 +50,11 @@
   <img src="./assets/seasons/spring/tech-unity.svg" width="12.5%" alt="Unity" />
 </div>
 
-<div align="center">
-  <!-- Seasonal contribution SVG; refreshed by GitHub Actions. -->
-  <img src="./assets/seasons/spring/snake.svg" width="100%" alt="Spring contribution snake animation" />
-</div>
-
-<h3 align="left"><img src="./assets/seasons/spring/section-spotify.svg" width="100%" alt="🎧 Listening to Spotify" /></h3>
-
-<div align="center">
-
-<img src="./assets/seasons/spring/rail-spotify-top.svg" width="100%" alt="" />
-
-[![Spotify](https://novatorem-git-feat-spotify-widget-v2-evs444s-projects.vercel.app/api/spotify)](https://open.spotify.com/user/31ikb6rcqitw6twbnfim7cmjsuvm)
-
-<img src="./assets/seasons/spring/rail-spotify-bottom.svg" width="100%" alt="" />
-
-</div>
-
 <div align="left">
-  <h3><img src="./assets/seasons/spring/section-square.svg" width="100%" alt="🎮 Square Waves - A project i'm working on" /></h3>
+  <h3><img src="./assets/seasons/spring/section-projects.svg" width="100%" alt="My projects" /></h3>
+  <h4>🎧 <a href="https://lofiradio.web.app/">Lofi Radio</a></h4>
+  <p>Music for focus and relaxation.</p>
+  <h4>🎮 Square Waves</h4>
   <p>A project i'm working on</p>
   <img src="./assets/seasons/spring/rail-game-top.svg" width="100%" alt="" />
   <img src="https://i.postimg.cc/dVKXxt0d/8cx-cC.png" width="100%">
@@ -90,10 +67,34 @@
   <img src="./assets/seasons/spring/rail-game-bottom.svg" width="100%" alt="" />
 </div>
 
+<h3 align="left"><img src="./assets/seasons/spring/section-activity.svg" width="100%" alt="Development activity" /></h3>
+
+<div align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=emanuelsacoman&hide_title=false&hide_rank=false&show_icons=true&include_all_commits=true&count_private=true&disable_animations=false&theme=transparent&amp;bg_color=35,21352E,435C49&amp;title_color=F6D5DC&amp;text_color=FFF4E6&amp;icon_color=E8A5B7&amp;border_color=A8C69F&amp;ring_color=F2BAC7&locale=en&hide_border=false&order=1" height="150" alt="stats graph"  />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs?username=emanuelsacoman&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=6&theme=transparent&amp;bg_color=35,21352E,536C5A&amp;title_color=F6D5DC&amp;text_color=FFF4E6&amp;icon_color=E8A5B7&amp;border_color=A8C69F&amp;ring_color=F2BAC7&hide_border=false&order=2" height="150" alt="languages graph"  />
+</div>
+
+<div align="center">
+  <!-- Seasonal contribution SVG; refreshed by GitHub Actions. -->
+  <img src="./assets/seasons/spring/snake.svg" width="100%" alt="Spring contribution snake animation" />
+</div>
+
+<h3 align="left"><img src="./assets/seasons/spring/section-listening.svg" width="100%" alt="🎧 Listening to Spotify" /></h3>
+
+<div align="center">
+
+<img src="./assets/seasons/spring/rail-spotify-top.svg" width="100%" alt="" />
+
+[![Spotify](https://novatorem-git-feat-spotify-widget-v2-evs444s-projects.vercel.app/api/spotify)](https://open.spotify.com/user/31ikb6rcqitw6twbnfim7cmjsuvm)
+
+<img src="./assets/seasons/spring/rail-spotify-bottom.svg" width="100%" alt="" />
+
+</div>
+
 <div align="center">
   <img src="./assets/seasons/spring/evs.svg" width="100%" alt="EvS" />
 </div>
 
 <div align="center">
-  <img src="./assets/seasons/spring/footer.svg" width="100%" alt="" />
+  <img src="./assets/seasons/spring/footer-dynamic.svg" width="100%" alt="Seasonal landscape with a message for the day" />
 </div>

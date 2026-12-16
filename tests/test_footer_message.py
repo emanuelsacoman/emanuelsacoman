@@ -1,0 +1,44 @@
+import sys
+import unittest
+import tempfile
+import shutil
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from footer_message import message_for, update_footers, PHRASES, SPECIAL, SEASONS
+
+class FooterTest(unittest.TestCase):
+    def test_periods_and_timezone(self):
+        for utc_hour, expected in ((3, "night"), (9, "morning"), (15, "afternoon"), (21, "evening")):
+            self.assertIn(message_for(datetime(2026, 8, 15, utc_hour, tzinfo=timezone.utc)), PHRASES[expected])
+
+    def test_special_dates_and_local_midnight(self):
+        self.assertEqual(message_for(datetime(2026, 12, 25, 3, tzinfo=timezone.utc)), SPECIAL[(12, 25)])
+        self.assertEqual(message_for(datetime(2026, 12, 25, 2, 59, tzinfo=timezone.utc)), SPECIAL[(12, 24)])
+        self.assertEqual(message_for(datetime(2027, 1, 1, 3, tzinfo=timezone.utc)), SPECIAL[(1, 1)])
+        self.assertEqual(message_for(datetime(2027, 1, 1, 2, 59, tzinfo=timezone.utc)), SPECIAL[(12, 31)])
+
+    def test_daily_rotation(self):
+        now = datetime(2026, 8, 15, 15, tzinfo=timezone.utc)
+        self.assertNotEqual(message_for(now), message_for(now + timedelta(days=1)))
+        self.assertEqual(message_for(now), message_for(now + timedelta(minutes=5)))
+        with self.assertRaises(ValueError):
+            message_for(datetime(2026, 8, 15))
+
+    def test_all_svg_messages_and_idempotence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for season in SEASONS:
+                rel = Path("assets/seasons") / season / "footer-dynamic.svg"
+                (root / rel).parent.mkdir(parents=True)
+                shutil.copy(ROOT / rel, root / rel)
+            now = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+            self.assertEqual(update_footers(now, root), 4)
+            self.assertEqual(update_footers(now, root), 0)
+            for season in SEASONS:
+                tree = ET.parse(root / "assets/seasons" / season / "footer-dynamic.svg")
+                text = [el.text for el in tree.iter() if el.get("id") == "season-message"]
+                self.assertEqual(text, [SPECIAL[(1, 1)]])

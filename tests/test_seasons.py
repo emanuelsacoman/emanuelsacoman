@@ -37,7 +37,7 @@ class SeasonsTest(unittest.TestCase):
         for season in PALETTES:
             with self.subTest(season=season):
                 output = render(season)
-                self.assertIn(f"assets/seasons/{season}/header.svg", output)
+                self.assertIn(f"assets/seasons/{season}/header-studio.svg", output)
                 self.assertIn("Square Waves", output)
                 self.assertIn("Substation Programmer", output)
                 self.assertIn("Spotify", output)
@@ -51,7 +51,7 @@ class SeasonsTest(unittest.TestCase):
             self.assertTrue(write_readme("winter", root))
             original = (root / "README.md").read_bytes()
             self.assertFalse(write_readme("winter", root))
-            (root / "assets/seasons/spring/header.svg").unlink()
+            (root / "assets/seasons/spring/header-studio.svg").unlink()
             with self.assertRaises((FileNotFoundError, OSError)):
                 write_readme("spring", root)
             self.assertEqual((root / "README.md").read_bytes(), original)

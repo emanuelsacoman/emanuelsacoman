@@ -19,8 +19,8 @@ def render(season: str, root: Path = ROOT) -> str:
     if "{{" in content or "}}" in content:
         raise ValueError("Unresolved template token")
     assets = ASSET.findall(content)
-    if len(assets) != 22 or len(set(assets)) != 22:
-        raise ValueError("Expected 22 distinct seasonal assets")
+    if len(assets) != 23 or len(set(assets)) != 23:
+        raise ValueError("Expected 23 distinct seasonal assets")
     for asset in assets:
         path = root / asset
         ET.parse(path)
