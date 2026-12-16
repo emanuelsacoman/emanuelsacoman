@@ -54,11 +54,11 @@ class SkyConditionsTest(unittest.TestCase):
                     root = ET.fromstring(svg)
                     ids = {el.get("id") for el in root.iter()}
                     outdoor = next(el for el in root.iter() if el.get("clip-path")=="url(#outside)")
-                    self.assertIn("sky-status",ids)
+                    self.assertNotIn("sky-status",ids)
                     self.assertEqual("moon" in ids,lunar_sky(self.now).above_horizon)
-                    self.assertIn("Open-Meteo",svg)
-                    self.assertIn("23°C",svg)
-                    self.assertIn("01:00 BRT",svg)
+                    self.assertNotIn("Open-Meteo",svg)
+                    self.assertNotIn("23°C",svg)
+                    self.assertNotIn("01:00 BRT",svg)
                     from sky_conditions import RAIN, STORM, FOG, SNOW
                     for group,codes in (("weather-rain",RAIN),("weather-storm",STORM),("weather-fog",FOG),("weather-snow",SNOW)):
                         self.assertEqual(group in ids,code in codes)
@@ -70,10 +70,10 @@ class SkyConditionsTest(unittest.TestCase):
     def test_offline_fallback_and_snow(self):
         for season in PALETTES:
             svg = render_studio(season,self.now)["header-living.svg"]
-            self.assertIn("Weather unavailable",svg)
+            self.assertNotIn("Weather unavailable",svg)
             self.assertNotIn('id="weather-rain"',svg)
             self.assertNotIn('id="weather-snow"',svg)
-            self.assertIn("Moon ·",svg)
+            self.assertNotIn("Moon ·",svg)
         winter = render_studio("winter",self.now,weather=Weather(self.now,20,0,0))["header-living.svg"]
         self.assertNotIn('id="weather-snow"',winter)
         self.assertNotIn('class="fall"',winter)

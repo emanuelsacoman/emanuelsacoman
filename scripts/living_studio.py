@@ -9,7 +9,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from detect_season import transitions, detect_season
-from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, sky_label, SNOW, RAIN, FOG
+from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
 from developer_activity import plant_growth, monitor_art, developer_card
@@ -243,7 +243,6 @@ def header_values(season, now, weather=None, developer=None):
         "DEV_PLANT_SCALE":f"{plant_growth(developer):.3f}",
         "DEV_MONITOR":monitor_art(developer,p) if holiday_for(local)!="programmer" else "",
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
-        "SKY_STATUS":sky_label(now, weather, phase),
         "WIND_CSS":wind_css(weather),
         "EGG_CSS":EGG_CSS, "INDOOR_EGGS":indoor_eggs,
         "ROOM_CSS":ROOM_CSS, "CONDENSATION":glass_art(weather,state),

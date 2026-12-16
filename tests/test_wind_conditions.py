@@ -68,11 +68,11 @@ class WindConditionsTest(unittest.TestCase):
             exterior=next(el for el in root.iter() if el.get("id")=="outdoor-scene")
             self.assertEqual(exterior.get("clip-path"),"url(#outside)")
             self.assertEqual(sum(el.get("class")=="sway" for el in exterior.iter()),4)
-            self.assertIn("Wind 20 km/h E · Gust 40 km/h",svg)
+            self.assertNotIn("Wind 20 km/h E · Gust 40 km/h",svg)
             self.assertIn("#outdoor-scene .fall",svg)
             self.assertIn("translate(-40.00px,205px)",svg)
             self.assertIn('d="M0 0l-2.54 13"',svg)
             self.assertNotIn("{{",svg)
             offline=render_studio(season,self.now)["header-living.svg"]
-            self.assertIn("Wind unavailable",offline)
+            self.assertNotIn("Wind unavailable",offline)
             self.assertNotIn("Wind 20",offline)

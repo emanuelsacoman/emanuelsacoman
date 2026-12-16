@@ -243,3 +243,13 @@ lifetime unlocks. The turntable is decorative and does not claim Spotify
 playback state; the existing Spotify widget remains separate. Lofi Radio is a
 clickable README link. The four seasonal developer cards are generated and
 validated with the other dynamic SVGs.
+
+## Minimal profile layout
+
+The public README no longer embeds the seasonal countdown/calendar panel.
+The header no longer shows the technical weather/wind/lunar status strip or
+clock sync label. All astronomical, weather, clock and seasonal calculations
+continue unchanged. The diagnostic calendar asset is still generated for
+internal validation and can be restored later. The Living Developer card,
+physical desk calendar and analog clock remain visible. The README references
+21 seasonal assets again.

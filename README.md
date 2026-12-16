@@ -4,10 +4,6 @@
 </div>
 
 <div align="center">
-  <img src="./assets/seasons/spring/calendar-living.svg" width="100%" alt="Seasonal calendar, solar and lunar information" />
-</div>
-
-<div align="center">
   <a href="https://www.linkedin.com/in/emanuelsacoman/" target="_blank">
     <img src="./assets/seasons/spring/social-linkedin.svg" width="130" alt="LinkedIn" />
   </a>

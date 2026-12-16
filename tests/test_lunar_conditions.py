@@ -78,6 +78,6 @@ class LunarConditionsTest(unittest.TestCase):
                 self.assertIn(f"Az {sky.azimuth:.0f}°",calendar)
                 self.assertIn(lunar_events_label(sky),calendar)
                 self.assertIn('id="weather-rain"',assets["header-living.svg"])
-                self.assertIn("Wind 20",assets["header-living.svg"])
-                self.assertIn("Moon ·",assets["header-living.svg"])
+                self.assertNotIn("Wind 20",assets["header-living.svg"])
+                self.assertNotIn("Moon ·",assets["header-living.svg"])
                 ET.fromstring(calendar)
