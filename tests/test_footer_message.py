@@ -31,6 +31,21 @@ class FooterTest(unittest.TestCase):
                 self.assertNotEqual(message_for(start-timedelta(seconds=1), season), SPECIAL[(11, 3)])
                 self.assertNotEqual(message_for(end, season), SPECIAL[(11, 3)])
 
+    def test_festive_week_messages(self):
+        for year in (2026, 2027, 2028):
+            start = datetime(year, 12, 19, 3, tzinfo=timezone.utc)
+            seen = set()
+            for i in range(14):
+                now = start + timedelta(days=i)
+                expected = SPECIAL[(now.month, now.day)]
+                seen.add(expected)
+                for season in SEASONS:
+                    self.assertEqual(message_for(now, season), expected)
+                    self.assertEqual(message_for(now+timedelta(hours=23), season), expected)
+            self.assertEqual(len(seen), 14)
+            self.assertNotIn(message_for(start-timedelta(seconds=1)), seen)
+            self.assertNotIn(message_for(start+timedelta(days=14)), seen)
+
     def test_daily_rotation(self):
         now = datetime(2026, 8, 15, 15, tzinfo=timezone.utc)
         self.assertNotEqual(message_for(now), message_for(now + timedelta(days=1)))

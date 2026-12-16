@@ -84,6 +84,31 @@ class LivingStudioTest(unittest.TestCase):
                         self.assertIn("Software Engineer", header)
                         ET.fromstring(header)
 
+    def test_festive_weeks(self):
+        for year in (2026, 2027, 2028):
+            start = datetime(year, 12, 19, tzinfo=ZONE)
+            for i in range(-1, 15):
+                local = start + timedelta(days=i)
+                expected = "christmas" if 0 <= i < 7 else "new-year" if 7 <= i < 14 else "none"
+                for hour in (0, 12, 18, 23):
+                    now = local.replace(hour=hour)
+                    for season in PALETTES:
+                        with self.subTest(now=now, season=season):
+                            self.assertEqual(holiday_for(now), expected)
+                            header = render_studio(season, now)["header-living.svg"]
+                            root = ET.fromstring(header)
+                            ids = {el.get("id") for el in root.iter()}
+                            self.assertEqual("holiday-christmas" in ids, expected == "christmas")
+                            self.assertEqual("holiday-new-year" in ids, expected == "new-year")
+                            self.assertEqual("holiday-fireworks" in ids, expected == "new-year" and hour in (0,18,23))
+                            if "holiday-fireworks" in ids:
+                                outdoor = next(el for el in root.iter() if el.get("clip-path") == "url(#outside)")
+                                self.assertTrue(any(el.get("id") == "holiday-fireworks" for el in outdoor.iter()))
+                            self.assertIn("Software Engineer", header)
+            self.assertEqual(holiday_for(start-timedelta(seconds=1)), "none")
+            self.assertEqual(holiday_for(start+timedelta(days=14, seconds=-1)), "new-year")
+            self.assertEqual(holiday_for(start+timedelta(days=14)), "none")
+
     def test_idempotence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

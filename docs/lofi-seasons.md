@@ -83,3 +83,15 @@ sparkles and a small candlelit cake decorate the studio. The footer displays
 `Another trip around the sun. Happy birthday, Emanuel!`. The normal season,
 clock and day/night cycle continue unchanged. The next scheduled run on
 November 4 removes the birthday decorations. No birth year or age is used.
+
+## Festive weeks
+
+Every year in America/Sao_Paulo, December 19–25 is Christmas week: animated
+lights, a small decorated tree and a greeting. December 26–January 1 is
+New Year week: gold accents, a gift and, during evening/night, animated
+firework motifs clipped to the outside window. Each of the 14 days has a
+unique footer message, with the original Christmas Eve, Christmas Day,
+New Year's Eve and New Year's Day messages preserved. The normal theme
+returns January 2. The astronomical season and time-of-day cycle remain
+independent. The next successful scheduled run applies each transition;
+GitHub scheduling and image caching can delay visibility.

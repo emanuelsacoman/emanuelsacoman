@@ -37,9 +37,9 @@ def holiday_for(local):
         return "birthday"
     if day == (10, 31):
         return "halloween"
-    if day in ((12, 24), (12, 25)):
+    if day[0] == 12 and 19 <= day[1] <= 25:
         return "christmas"
-    if day in ((12, 31), (1, 1)):
+    if (day[0] == 12 and 26 <= day[1] <= 31) or day == (1, 1):
         return "new-year"
     return "none"
 
@@ -74,15 +74,62 @@ def birthday_art(accent):
         + cake + '</g>'
     )
 
+def christmas_art():
+    lights = ''.join(
+        f'<circle cx="{185+i*25}" cy="{14+int(14*math.sin(i*math.pi/8))}" r="3" fill="{color}" class="star" style="animation-delay:-{i*.45:.2f}s"/>'
+        for i, color in enumerate(("#F8D88C","#E89593","#8BC9A2","#F8D88C","#E89593","#8BC9A2","#F8D88C","#E89593","#F8D88C"))
+    )
+    return (
+        '<g id="holiday-christmas"><path d="M185 14Q285 42 385 14" stroke="#90A88A" stroke-width="2" fill="none"/>'
+        + lights
+        + '<text x="285" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#F8D88C">Merry Christmas!</text>'
+        + '<g transform="translate(504 234)"><ellipse rx="26" ry="3" fill="#142B27" opacity=".4"/>'
+        '<rect x="-4" y="-11" width="8" height="11" fill="#9F7155"/>'
+        '<path d="M0-58L-12-39H-7L-19-22H-12L-24-7H24L12-22H19L7-39H12Z" fill="#386C50" stroke="#83A67C" stroke-width=".7"/>'
+        '<path d="M-12-36Q0-25 14-22M-17-20Q0-7 20-9" stroke="#E7BE7D" stroke-width="1.1" fill="none"/>'
+        '<path d="M0-65L2-60L7-60L3-57L5-52L0-55L-5-52L-3-57L-7-60L-2-60Z" fill="#FFD782" class="star"/>'
+        '<circle cx="-8" cy="-29" r="2.4" fill="#E89593"/><circle cx="9" cy="-19" r="2.4" fill="#F8D88C"/>'
+        '<circle cx="-12" cy="-13" r="2.4" fill="#F8D88C"/><circle cx="3" cy="-37" r="2.4" fill="#E89593"/>'
+        '<rect x="13" y="-8" width="12" height="8" rx="1" fill="#B85F54"/><path d="M19-8V0M13-4H25" stroke="#F8D88C"/>'
+        '</g></g>'
+    )
+
+def new_year_art():
+    sparkles = ''.join(
+        f'<g class="star" transform="translate({x} {y})" style="animation-delay:-{i*.6:.1f}s" stroke="{color}" stroke-width="1.2" stroke-linecap="round"><path d="M0-5V5M-5 0H5M-3-3L3 3M3-3L-3 3"/></g>'
+        for i, (x,y,color) in enumerate(((194,21,"#F8D88C"),(222,13,"#FFF4E6"),(350,14,"#F8D88C"),(382,25,"#FFF4E6"),(409,12,"#F8D88C")))
+    )
+    return (
+        '<g id="holiday-new-year">' + sparkles
+        + '<path d="M207 28H365" stroke="#F8D88C" stroke-opacity=".6"/>'
+        '<text x="286" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#F8D88C">New beginnings</text>'
+        '<g transform="translate(505 234)"><ellipse rx="23" ry="3" fill="#142B27" opacity=".4"/>'
+        '<rect x="-17" y="-17" width="34" height="17" rx="3" fill="#E8D8B7" stroke="#F8D88C"/>'
+        '<path d="M0-17V0M-17-9H17" stroke="#B38A4A" stroke-width="1.8"/>'
+        '<path d="M0-17Q-15-30-12-19Q-7-15 0-17Q15-30 12-19Q7-15 0-17Z" fill="#F8D88C"/>'
+        '</g></g>'
+    )
+
+def new_year_fireworks():
+    """Decorative bursts; inserted inside the outdoor clipping group only."""
+    bursts = []
+    for i, (x,y,color) in enumerate(((87,41,"#F8D88C"),(166,24,"#E8C7F1"),(272,55,"#FFF4E6"))):
+        rays = ''.join(
+            f'<path d="M{math.cos(j*math.pi/6)*6:.2f} {math.sin(j*math.pi/6)*6:.2f}L{math.cos(j*math.pi/6)*15:.2f} {math.sin(j*math.pi/6)*15:.2f}"/>'
+            for j in range(12)
+        )
+        bursts.append(f'<g transform="translate({x} {y})"><g class="star" style="animation-delay:-{i*1.3:.1f}s" stroke="{color}" stroke-width="1.1" stroke-linecap="round">{rays}</g></g>')
+    return '<g id="holiday-fireworks">' + ''.join(bursts) + '</g>'
+
 def holiday_art(kind, accent):
     if kind == "birthday":
         return birthday_art(accent)
     if kind == "halloween":
         return '<g id="holiday-halloween" transform="translate(237 25)"><ellipse cx="14" cy="10" rx="14" ry="9" fill="#E68C48"/><ellipse cx="14" cy="10" rx="8" ry="9" fill="none" stroke="#B85B32"/><path d="M14 1V-3" stroke="#83A67C" stroke-width="3"/><path d="M6 7l3-3 3 3M16 7l3-3 3 3M9 13q5 4 10 0" fill="#38241F"/></g>'
     if kind == "christmas":
-        return '<g id="holiday-christmas"><path d="M185 28Q265 49 345 28" stroke="#708E65" stroke-width="2" fill="none"/>' + ''.join(f'<circle cx="{185+i*20}" cy="{int(28+20*math.sin(i*math.pi/8))}" r="3" fill="{c}" class="star" style="animation-delay:-{i*.4}s"/>' for i,c in enumerate(["#F8D88C","#E89593","#8BC9A2","#F8D88C","#E89593","#8BC9A2","#F8D88C","#E89593","#8BC9A2"])) + '</g>'
+        return christmas_art()
     if kind == "new-year":
-        return '<g id="holiday-new-year" transform="translate(248 29)" stroke="#F8D88C" fill="none"><path d="M0-10V-3M0 3V10M-10 0H-3M3 0H10M-7-7L-3-3M3 3L7 7M7-7L3-3M-3 3L-7 7"/><circle cx="21" cy="-6" r="2" fill="#F8D88C" class="star"/><circle cx="-20" cy="7" r="2" fill="#F8D88C" class="star"/></g>'
+        return new_year_art()
     return ""
 
 def header_values(season, now):
@@ -107,6 +154,8 @@ def header_values(season, now):
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
     elif season == "summer":
         outdoor = '<g class="cloud" fill="#F4CE71"><path d="M136 110q-8-10-9-1q0 6 9 2q9 4 9-2q-1-9-9 1Z"/><path d="M200 132q-6-8-7-1q0 5 7 2q7 3 7-2q-1-7-7 1Z"/></g>'
+    if holiday_for(local) == "new-year" and period in ("evening", "night"):
+        outdoor += new_year_fireworks()
     # Seasonal object on the indoor shelf, not on the window plane.
     shelf = {
         "spring": '<path d="M96 16V5" stroke="#A8C69F"/><g fill="#E8A5B7"><circle cx="96" cy="3" r="4"/><circle cx="92" cy="6" r="3"/><circle cx="100" cy="6" r="3"/></g>',
