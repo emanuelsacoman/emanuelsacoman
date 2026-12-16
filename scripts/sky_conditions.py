@@ -37,6 +37,8 @@ class Weather:
     wind_speed: float | None = None
     wind_direction: float | None = None
     wind_gust: float | None = None
+    humidity: float | None = None
+    dew_point: float | None = None
 
     @property
     def label(self):
@@ -54,14 +56,17 @@ def parse_weather(payload, now):
         raise ValueError("Invalid model values")
     if not -80 <= temp <= 65 or not 0 <= cloud <= 100:
         raise ValueError("Out-of-range model values")
+    dew = c.get('dew_point_2m')
+    dew = float(dew) if type(dew) in (int,float) and math.isfinite(dew) and -100 <= dew <= temp + 1 else None
     return Weather(timestamp,float(temp),code,float(cloud),
                    optional_number(c.get('wind_speed_10m'), 500),
                    optional_number(c.get('wind_direction_10m'), 360),
-                   optional_number(c.get('wind_gusts_10m'), 500))
+                   optional_number(c.get('wind_gusts_10m'), 500),
+                   optional_number(c.get('relative_humidity_2m'), 100), dew)
 
 def fetch_weather(now):
     query = urlencode({"latitude":LATITUDE,"longitude":LONGITUDE,
-                       "current":"temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+                       "current":"temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,dew_point_2m",
                        "wind_speed_unit":"kmh",
                        "timezone":"GMT","temperature_unit":"celsius"})
     try:

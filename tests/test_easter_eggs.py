@@ -37,18 +37,18 @@ class EasterEggTest(unittest.TestCase):
             clear=Weather(self.now,23,0,10)
             rain=Weather(self.now,23,61,85)
             overcast=Weather(self.now,23,3,100)
-            self.assertEqual(eligible_eggs(self.now,"Daylight",clear),{"butterfly","robot"})
-            self.assertEqual(eligible_eggs(self.now,"Night",clear),{"meteor","robot","ufo"})
-            self.assertEqual(eligible_eggs(self.now,"Night",rain),{"robot"})
-            self.assertEqual(eligible_eggs(self.now,"Night",overcast),{"robot"})
-            self.assertEqual(eligible_eggs(self.now,"Civil dusk",clear),{"robot"})
-            self.assertEqual(eligible_eggs(self.now,"Night",None),{"meteor","robot","ufo"})
+            self.assertEqual(eligible_eggs(self.now,"Daylight",clear),{"butterfly","robot","ladybug","airplane","balloon","dragon"})
+            self.assertEqual(eligible_eggs(self.now,"Night",clear),{"meteor","robot","ufo","ladybug","ghost","owl","portal"})
+            self.assertEqual(eligible_eggs(self.now,"Night",rain),{"robot","ladybug","ghost"})
+            self.assertEqual(eligible_eggs(self.now,"Night",overcast),{"robot","ladybug","ghost"})
+            self.assertEqual(eligible_eggs(self.now,"Civil dusk",clear),{"robot","ladybug"})
+            self.assertEqual(eligible_eggs(self.now,"Night",None),{"meteor","robot","ufo","ladybug","ghost","owl","portal"})
 
     def test_render_and_clipping_all_seasons(self):
         noon=solar_day(self.now.astimezone(ZONE).date()).noon
         with patch("easter_eggs.daily_eggs",return_value=frozenset(CHANCES)):
             for season in PALETTES:
-                for now,expected in ((noon,{"butterfly","robot"}),(self.now,{"meteor","robot","ufo"})):
+                for now,expected in ((noon,{"butterfly","robot","ladybug","airplane","balloon","dragon"}),(self.now,{"meteor","robot","ufo","ladybug","ghost","owl","portal"})):
                     with self.subTest(season=season,now=now):
                         svg=render_studio(season,now,weather=Weather(now,23,0,10))["header-living.svg"]
                         root=ET.fromstring(svg)
@@ -57,7 +57,7 @@ class EasterEggTest(unittest.TestCase):
                         all_ids={el.get("id") for el in root.iter()}
                         for name in CHANCES:
                             self.assertEqual("easter-"+name in all_ids,name in expected)
-                            self.assertEqual("easter-"+name in outdoor_ids,name in expected and name in ("meteor","ufo"))
+                            self.assertEqual("easter-"+name in outdoor_ids,name in expected and name in ("meteor","ufo","airplane","balloon","dragon","owl","portal"))
                         self.assertNotIn("easter-rainbow",all_ids)
                         self.assertNotIn("easter-cat",all_ids)
                         self.assertIn("prefers-reduced-motion",svg)

@@ -184,3 +184,22 @@ coexist; no rainbow or cat event is included. Outdoor events remain behind
 the window frame and clouds. The animations honor reduced motion; they
 require no extra API or workflow. No astronomical meteor forecast or UFO
 observation is implied.
+
+## Responsive room and expanded surprises
+
+Daylight desk shadows use solar altitude and azimuth, with bounded length,
+projected east-west direction and reduced opacity under cloud/precipitation.
+Open-Meteo relative humidity and dew point are optional current fields.
+Condensation is a visual approximation using an estimated glass temperature
+(outdoor air minus 1–3.5 °C depending on light/weather), humidity >=80%, and
+proximity to dew point. It is not a measurement of indoor conditions.
+At outdoor temperatures >=28 °C a desk fan and iced drink replace the neutral
+scene; at <=15 °C a heater and steaming coffee appear in every season. Missing
+weather retains the default scene. No real devices are controlled.
+Seven additional independent daily decorative draws preserve the original four:
+airplane 5%, owl 4%, ladybug 3%, balloon 2%, ghost 1%, dragon 0.5%, portal 0.1%.
+Airplane, balloon and dragon require daylight and acceptable sky conditions;
+owl and portal require night and acceptable sky conditions; ghost requires
+night; ladybug can appear all day. Missing weather permits artistic sky events.
+No cat or rainbow was added. All effects respect reduced motion; no new
+schedule, dependency or weather request is required.

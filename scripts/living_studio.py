@@ -12,7 +12,8 @@ from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, sky_label, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
-from easter_eggs import egg_art, CSS as EGG_CSS
+from easter_eggs import egg_art, foreground_egg_art, CSS as EGG_CSS
+from room_environment import thermal_mode, appliance_art, drink_art, glass_art, shadow_art, CSS as ROOM_CSS
 from lunar_conditions import lunar_sky, moon_window_position, lunar_position_label, lunar_events_label
 from solar_conditions import solar_period, solar_state, solar_lighting, sun_window_position, solar_summary
 
@@ -219,7 +220,9 @@ def header_values(season, now, weather=None):
         if state == "Daylight":
             top, bottom = "#778A9C", "#B2BCC5"
         window = str(max(float(window), .18))
+    outdoor += foreground_egg_art(now, state, weather)
     outdoor += weather_overlay(weather)
+    mode = thermal_mode(weather)
     # Seasonal object on the indoor shelf, not on the window plane.
     shelf = {
         "spring": '<path d="M96 16V5" stroke="#A8C69F"/><g fill="#E8A5B7"><circle cx="96" cy="3" r="4"/><circle cx="92" cy="6" r="3"/><circle cx="100" cy="6" r="3"/></g>',
@@ -232,6 +235,9 @@ def header_values(season, now, weather=None):
         "SKY_STATUS":sky_label(now, weather, phase),
         "WIND_CSS":wind_css(weather),
         "EGG_CSS":EGG_CSS, "INDOOR_EGGS":indoor_eggs,
+        "ROOM_CSS":ROOM_CSS, "CONDENSATION":glass_art(weather,state),
+        "SOLAR_SHADOWS":shadow_art(now,weather), "APPLIANCE":appliance_art(mode),
+        "DRINK":drink_art(mode), "DEFAULT_DRINK_OPACITY":"1" if mode=="neutral" else "0",
         "SNOW_OPACITY":"1" if weather is not None and weather.code in SNOW else "0",
         "WINTER_GROUND":"#D2E3ED" if weather is not None and weather.code in SNOW else "#556F70",
         "OUTDOOR_DETAILS":outdoor,"ROOM_SHADE":room,"WINDOW_SHADE":window,

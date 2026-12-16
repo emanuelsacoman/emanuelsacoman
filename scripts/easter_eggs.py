@@ -4,7 +4,8 @@ from hashlib import sha256
 from sky_conditions import ZONE, RAIN, FOG, SNOW
 
 # Independent daily draws; integer thresholds out of 10,000.
-CHANCES = {"butterfly": 500, "meteor": 300, "robot": 200, "ufo": 50}
+CHANCES = {"butterfly": 500, "meteor": 300, "robot": 200, "ufo": 50, "airplane": 500, "owl": 400, "ladybug": 300,
+           "balloon": 200, "ghost": 100, "dragon": 50, "portal": 10}
 
 CSS = """
 .egg-butterfly-flight{animation:egg-flight 12s ease-in-out infinite alternate}
@@ -31,14 +32,16 @@ def eligible_eggs(now, state, weather):
     chosen = daily_eggs(now)
     sky_clear = weather is None or (weather.code not in RAIN | FOG | SNOW and weather.cloud < 70)
     return frozenset(name for name in chosen if
-                     name == "robot" or
+                     name in ("robot", "ladybug") or
                      (name == "butterfly" and state == "Daylight") or
-                     (name in ("meteor", "ufo") and state == "Night" and sky_clear))
+                     (name in ("meteor", "ufo", "owl", "portal") and state == "Night" and sky_clear) or
+                     (name in ("airplane", "balloon", "dragon") and state == "Daylight" and sky_clear) or
+                     (name == "ghost" and state == "Night"))
 
 def butterfly_art(accent):
     return (
         '<g id="easter-butterfly" transform="translate(270 129)"><g class="egg-butterfly-flight">'
-        f'<g class="egg-butterfly-wing" fill="#{accent}" stroke="#FFF4E6" stroke-width=".6">'
+        f'<g class="egg-butterfly-wing" fill="#{accent.lstrip(chr(35))}" stroke="#FFF4E6" stroke-width=".6">'
         '<path d="M0 0Q-15-17-17-6Q-18 4-7 3Q-12 11-4 10L0 2Z"/>'
         '<path d="M0 0Q15-17 17-6Q18 4 7 3Q12 11 4 10L0 2Z"/></g>'
         '<path d="M0-5V7M0-5L-3-9M0-5L3-9" stroke="#342D2D" stroke-width="1.2" stroke-linecap="round"/>'
@@ -84,4 +87,65 @@ def egg_art(now, state, weather, accent):
     indoor += robot_art(accent) if "robot" in selected else ""
     sky = (meteor_art() if "meteor" in selected else "")
     sky += ufo_art() if "ufo" in selected else ""
+    indoor += ladybug_art() if "ladybug" in selected else ""
+    indoor += ghost_art() if "ghost" in selected else ""
+    sky += airplane_art() if "airplane" in selected else ""
+    sky += balloon_art() if "balloon" in selected else ""
+    sky += dragon_art() if "dragon" in selected else ""
     return indoor, sky
+
+
+CSS += """
+.egg-airplane{animation:egg-plane 22s linear infinite;opacity:0}
+.egg-balloon{animation:egg-balloon-drift 18s ease-in-out infinite alternate}
+.egg-ghost{animation:egg-ghost-float 7s ease-in-out infinite alternate}
+.egg-dragon{animation:egg-dragon-flight 15s ease-in-out infinite alternate}
+.egg-portal{transform-box:fill-box;transform-origin:center;animation:egg-portal-glow 6s ease-in-out infinite alternate}
+@keyframes egg-plane{0%{opacity:0;transform:translate(-30px,0)}10%,90%{opacity:.8}100%{opacity:0;transform:translate(275px,-8px)}}
+@keyframes egg-balloon-drift{to{transform:translate(20px,-10px)}}
+@keyframes egg-ghost-float{to{transform:translateY(-9px)}}
+@keyframes egg-dragon-flight{to{transform:translate(50px,-8px)}}
+@keyframes egg-portal-glow{to{opacity:.45;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){.egg-airplane,.egg-balloon,.egg-ghost,.egg-dragon,.egg-portal{animation:none!important}.egg-airplane{opacity:.8}}
+"""
+
+def airplane_art():
+    return ('<g id="easter-airplane" transform="translate(22 15)"><g class="egg-airplane" fill="#EDF3F5">'
+            '<path d="M-14 0L-2-2L-8-10L-4-10L4-3L14-3Q19-1 14 1L5 2L-3 10H-7L-3 2L-11 3Z"/>'
+            '<path d="M-20 1H-38" stroke="#EDF3F5" stroke-width=".8" opacity=".5"/></g></g>')
+
+def balloon_art():
+    return ('<g id="easter-balloon" transform="translate(72 24)"><g class="egg-balloon">'
+            '<path d="M0-13C-19-13-19 6-5 12L-3 17H3L5 12C19 6 19-13 0-13Z" fill="#D99577" stroke="#F2D4AE" stroke-width=".7"/>'
+            '<path d="M0-13C-8-12-8 7-2 12H2C8 7 8-12 0-13Z" fill="#F2D4AE"/>'
+            '<path d="M-4 14L-3 20M4 14L3 20" stroke="#8C7058"/><rect x="-4" y="20" width="8" height="5" rx="1" fill="#99744F"/></g></g>')
+
+def dragon_art():
+    return ('<g id="easter-dragon" transform="translate(143 62)"><g class="egg-dragon" fill="#41515C">'
+            '<path d="M-23 3Q-12-5-6 0L0-3L-12-18Q-1-17 7-8L11-15L13-5L21-6L25-2L18 0L12 7Q-5 12-23 3Z"/>'
+            '<path d="M-18 5Q-28 12-35 5" fill="none" stroke="#41515C" stroke-width="2"/></g></g>')
+
+def ladybug_art():
+    return ('<g id="easter-ladybug" transform="translate(751 235)"><ellipse rx="5" ry="3.8" fill="#C95E59" stroke="#392C30" stroke-width=".6"/>'
+            '<circle cx="5" r="2" fill="#392C30"/><path d="M-4 0H4" stroke="#392C30" stroke-width=".7"/>'
+            '<g fill="#392C30"><circle cx="-2" cy="-1.7" r="1"/><circle cx="1" cy="1.7" r="1"/></g></g>')
+
+def ghost_art():
+    return ('<g id="easter-ghost" transform="translate(511 163)"><g class="egg-ghost" opacity=".7">'
+            '<path d="M-13 8V-4Q-13-18 0-18Q13-18 13-4V8Q7 14 3 8Q0 14-4 8Q-8 14-13 8Z" fill="#DFE6EF"/>'
+            '<g fill="#465360"><circle cx="-4" cy="-5" r="2"/><circle cx="4" cy="-5" r="2"/><path d="M-3 2Q0 5 3 2" stroke="#465360" fill="none"/></g></g></g>')
+
+def owl_art():
+    return ('<g id="easter-owl" transform="translate(287 81)"><path d="M-9 10H9" stroke="#886D56" stroke-width="2"/>'
+            '<path d="M-9-12L-5-7Q0-11 5-7L9-12V2Q9 11 0 11Q-9 11-9 2Z" fill="#79614E" stroke="#BFA88C" stroke-width=".7"/>'
+            '<g fill="#F2D4AE"><circle cx="-4" cy="-3" r="4"/><circle cx="4" cy="-3" r="4"/></g>'
+            '<g class="egg-robot-eye" fill="#283039"><circle cx="-4" cy="-3" r="1.6"/><circle cx="4" cy="-3" r="1.6"/></g><path d="M-2 0H2L0 3Z" fill="#E4B46B"/></g>')
+
+def portal_art():
+    return ('<g id="easter-portal" transform="translate(202 132)"><g class="egg-portal">'
+            '<ellipse rx="18" ry="29" fill="#8D78CE" opacity=".15"/><ellipse rx="12" ry="24" fill="#263352" stroke="#B7A1F0" stroke-width="2"/>'
+            '<ellipse rx="8" ry="20" fill="#74BAC4" opacity=".6"/><path d="M-7 12Q9-2-5-15" stroke="#DDF6EC" fill="none" opacity=".8"/></g></g>')
+
+def foreground_egg_art(now,state,weather):
+    selected=eligible_eggs(now,state,weather)
+    return (owl_art() if "owl" in selected else "") + (portal_art() if "portal" in selected else "")
