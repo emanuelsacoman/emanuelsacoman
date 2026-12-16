@@ -10,13 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from living_studio import render_studio, update_studio, period_for, season_window, header_values, calendar_values, holiday_for, ZONE, PALETTES
 from detect_season import transitions
+from solar_conditions import solar_day
 
 class LivingStudioTest(unittest.TestCase):
     def test_all_sixteen_scenes(self):
         for season in PALETTES:
-            for utc_hour, period in ((3,"night"),(9,"morning"),(15,"afternoon"),(21,"evening")):
+            day = solar_day(datetime(2026,8,15).date())
+            for now, period in ((day.dawn-timedelta(hours=1),"night"),(day.sunrise+timedelta(hours=1),"morning"),(day.noon+timedelta(hours=1),"afternoon"),(day.sunset-timedelta(minutes=20),"evening")):
                 with self.subTest(season=season,period=period):
-                    now = datetime(2026,8,15,utc_hour,17,tzinfo=timezone.utc)
                     self.assertEqual(period_for(now.astimezone(ZONE)),period)
                     assets = render_studio(season,now)
                     self.assertEqual(len(assets),2)
@@ -100,7 +101,7 @@ class LivingStudioTest(unittest.TestCase):
                             ids = {el.get("id") for el in root.iter()}
                             self.assertEqual("holiday-christmas" in ids, expected == "christmas")
                             self.assertEqual("holiday-new-year" in ids, expected == "new-year")
-                            self.assertEqual("holiday-fireworks" in ids, expected == "new-year" and hour in (0,18,23))
+                            self.assertEqual("holiday-fireworks" in ids, expected == "new-year" and period_for(now) in ("evening","night"))
                             if "holiday-fireworks" in ids:
                                 outdoor = next(el for el in root.iter() if el.get("clip-path") == "url(#outside)")
                                 self.assertTrue(any(el.get("id") == "holiday-fireworks" for el in outdoor.iter()))

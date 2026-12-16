@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, sky_label, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
+from solar_conditions import solar_period, solar_state, solar_lighting, sun_window_position, solar_summary
 
 ROOT = Path(__file__).resolve().parents[1]
 ZONE = ZoneInfo("America/Sao_Paulo")
@@ -20,8 +21,7 @@ TOKEN = re.compile(r"\{\{([A-Z_]+)\}\}")
 PERIODS = ("night", "morning", "afternoon", "evening")
 
 def period_for(local):
-    h = local.hour
-    return "night" if h < 6 else "morning" if h < 12 else "afternoon" if h < 18 else "evening"
+    return solar_period(local)
 
 def season_window(now):
     now = now.astimezone(timezone.utc)
@@ -189,20 +189,17 @@ def header_values(season, now, weather=None):
     local = now.astimezone(ZONE)
     period = period_for(local)
     p = PALETTES[season]
-    dawn1, dawn2, day1, day2 = SKY[season]
-    top, bottom, room, window, lamp, halo = {
-        "night": ("#101A36", "#34466A", ".43", ".34", ".28", ".14"),
-        "morning": (dawn1, dawn2, ".04", "0", ".04", "0"),
-        "afternoon": (day1, day2, "0", "0", ".035", "0"),
-        "evening": ("#735476", "#E9A47C", ".20", ".17", ".20", ".10"),
-    }[period]
+    state = solar_state(local)
+    top, bottom, room, window, lamp, halo = solar_lighting(local, SKY[season])
     phase = moon_phase(now)
     if period == "night":
         celestial = moon_svg(phase[0], phase[1])
         celestial += ''.join(f'<circle cx="{8+(i*47)%303}" cy="{5+(i*29)%75}" r="{1.2 if i%4==0 else .65}" fill="#F1F5F9" class="star" style="animation-delay:-{i*.21}s"/>' for i in range(24))
-    else:
-        x,y = {"morning":(70,65),"afternoon":(190,35),"evening":(245,85)}[period]
+    elif state == "Daylight":
+        x,y = sun_window_position(now)
         celestial = f'<g id="sun"><circle cx="{x}" cy="{y}" r="34" fill="#FFDCA0" opacity=".18"/><circle cx="{x}" cy="{y}" r="23" fill="#FFF0C5"/></g>'
+    else:
+        celestial = ""  # Sun is below the horizon in civil twilight.
     outdoor = ""
     if season == "summer" and period in ("evening","night") and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
@@ -211,7 +208,7 @@ def header_values(season, now, weather=None):
     if holiday_for(local) == "new-year" and period in ("evening", "night"):
         outdoor += new_year_fireworks()
     if weather is not None and weather.code in RAIN | FOG | SNOW:
-        if period != "night":
+        if state == "Daylight":
             top, bottom = "#778A9C", "#B2BCC5"
         window = str(max(float(window), .18))
     outdoor += weather_overlay(weather)
@@ -244,7 +241,7 @@ def calendar_values(season, now):
     return {
         "SEASON_LABEL":f'{PALETTES[season]["label"]} {local.year}' + (" · preview" if preview else ""),
         "COUNTDOWN":f'{days} {"day" if days == 1 else "days"} until {following[1]}',
-        "PROGRESS":str(int(progress)),"PERIOD":period_for(local).capitalize(),
+        "PROGRESS":str(int(progress)),"PERIOD":solar_summary(local),
         "BAR_WIDTH":str(round(856*progress/100, 2)),
     }
 

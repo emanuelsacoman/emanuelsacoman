@@ -124,3 +124,18 @@ retain seasonal scenery without inventing a temperature or precipitation.
 Historical --at previews and tests are offline. No new schedules are needed;
 the existing 15-minute schedule updates the phase and weather. Model estimates,
 GitHub scheduling and caches may lag actual conditions.
+
+## Astronomical solar lighting
+
+The studio uses PyEphem and the same rounded public Araguari coordinates to
+calculate local civil dawn (-6 degrees), sunrise and sunset (standard solar
+center altitude -50 arcminutes), solar noon, and civil dusk. Morning begins
+at civil dawn, afternoon at solar noon, evening 45 minutes before sunset,
+and night at civil dusk. The calendar displays the actual solar state and
+rise/set times in BRT; the sky and lamp interpolate around sunrise and sunset.
+The sun is shown only between sunrise and sunset, with its altitude and daily
+progress mapped into the artistic window (not a compass-accurate view).
+Clouds/precipitation and holidays still apply. The footer greetings continue
+to use conventional local clock hours. Calculations work offline; standard
+horizon/refraction assumptions, terrain, and scheduled render/cache delays
+limit apparent precision. Civil twilight is the chosen lighting boundary.
