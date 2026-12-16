@@ -4,7 +4,7 @@
 </div>
 
 <div align="center">
-  <img src="./assets/seasons/spring/calendar-living.svg" width="100%" alt="Seasonal calendar and time of day" />
+  <img src="./assets/seasons/spring/calendar-living.svg" width="100%" alt="Seasonal calendar, solar and lunar information" />
 </div>
 
 <div align="center">
@@ -20,14 +20,14 @@
 </div>
 
 <div align="center">
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=emanuelsacoman.emanuelsacoman&"  />
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=emanuelsacoman.emanuelsacoman" alt="Profile visitor counter" />
 </div>
 
 <h2 align="center">hi there! 👋</h2>
 
 <h3 align="left"><img src="./assets/seasons/spring/section-about.svg" width="100%" alt="👨‍💻 About me" /></h3>
 
-<p align="left">My name is Emanuel, i'm from Brazil</p>
+<p align="left">My name is Emanuel, and I'm from Brazil.</p>
 
 <p align="left">  
   • 👋 I'm a software engineer passionate about building intuitive and efficient applications.<br>
