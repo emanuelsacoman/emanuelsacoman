@@ -21,7 +21,7 @@ class LivingStudioTest(unittest.TestCase):
                 with self.subTest(season=season,period=period):
                     self.assertEqual(period_for(now.astimezone(ZONE)),period)
                     assets = render_studio(season,now)
-                    self.assertEqual(len(assets),2)
+                    self.assertEqual(len(assets),3)
                     header = assets["header-living.svg"]
                     self.assertEqual('id="moon"' in header,lunar_sky(now).above_horizon)
                     self.assertEqual('id="sun"' in header,period!="night")
@@ -141,6 +141,6 @@ class LivingStudioTest(unittest.TestCase):
             shutil.copytree(ROOT/"templates",root/"templates")
             shutil.copytree(ROOT/"assets",root/"assets")
             now=datetime(2027,1,1,3,17,tzinfo=timezone.utc)
-            self.assertEqual(update_studio(now,"summer",root),8)
+            self.assertEqual(update_studio(now,"summer",root),12)
             self.assertEqual(update_studio(now,"summer",root),0)
-            self.assertEqual(update_studio(now+timedelta(hours=6),"summer",root),8)
+            self.assertEqual(update_studio(now+timedelta(hours=6),"summer",root),12)

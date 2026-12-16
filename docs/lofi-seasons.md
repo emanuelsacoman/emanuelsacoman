@@ -221,3 +221,24 @@ parses all seasonal SVGs and verifies the current README against its template.
 The integration matrix forces all rare events across seasons, weather and
 celebrations. Browser rendering, external widgets and GitHub cache timing
 remain outside the offline validation contract.
+
+## Living Developer
+
+A companion seasonal SVG below development activity summarizes public projects,
+primary languages, stars, indexed public commits this calendar year, achievement
+thresholds and the next project creation-date anniversary (UTC creation date,
+Brasília display date; Feb 29 uses Feb 28 in non-leap years). The plant grows
+with indexed public commits toward 1,000; the monitor shows the latest indexed
+public commit's repository, short SHA and date, except on Programmer's Day.
+These are not the entire GitHub contribution graph. The profile repository is
+excluded to avoid counting automation. Forks and private repositories are
+excluded from repository/language/star counts. Data comes from unauthenticated
+public GitHub REST requests; no credentials or private commit contents are
+stored. A compact public snapshot is refreshed at most every six hours after
+success; previous data may be used for up to 24 hours on API failure, marked
+cached. Missing counts show a dash, not a fabricated zero. Offline previews
+skip network access. Achievements show current threshold status, not permanent
+lifetime unlocks. The turntable is decorative and does not claim Spotify
+playback state; the existing Spotify widget remains separate. Lofi Radio is a
+clickable README link. The four seasonal developer cards are generated and
+validated with the other dynamic SVGs.

@@ -83,7 +83,7 @@ jobs:
       - name: Commit only changed generated files to the triggering branch
         shell: bash
         run: |
-          git add -- README.md assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic,header-living,calendar-living}.svg
+          git add -- README.md assets/developer-snapshot.json assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic,header-living,calendar-living,developer-living}.svg
           if git diff --cached --quiet; then
             echo "No changes needed."
             exit 0

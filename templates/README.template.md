@@ -66,11 +66,17 @@
   <img src="./assets/seasons/{{SEASON}}/snake.svg" width="100%" alt="{{LABEL}} contribution snake animation" />
 </div>
 
+<div align="center">
+  <img src="./assets/seasons/{{SEASON}}/developer-living.svg" width="100%" alt="Living Developer — public commits, achievements, languages and project anniversaries" />
+</div>
+
 <h3 align="left"><img src="./assets/seasons/{{SEASON}}/section-listening.svg" width="100%" alt="🎧 Listening to Spotify" /></h3>
 
 <div align="center">
 
 <img src="./assets/seasons/{{SEASON}}/rail-spotify-top.svg" width="100%" alt="" />
+
+[Listen to Lofi Radio](https://lofiradio.web.app) · My own web radio for focus and relaxation.
 
 [![Spotify](https://novatorem-git-feat-spotify-widget-v2-evs444s-projects.vercel.app/api/spotify)](https://open.spotify.com/user/31ikb6rcqitw6twbnfim7cmjsuvm)
 
