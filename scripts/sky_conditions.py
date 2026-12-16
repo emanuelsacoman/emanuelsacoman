@@ -8,6 +8,7 @@ from urllib.error import URLError
 import json
 import math
 import ephem
+from wind_conditions import optional_number, rain_slant, wind_label
 
 ZONE = ZoneInfo("America/Sao_Paulo")
 # Rounded public city-center coordinates, not a personal address.
@@ -33,6 +34,9 @@ class Weather:
     temperature: float
     code: int
     cloud: float
+    wind_speed: float | None = None
+    wind_direction: float | None = None
+    wind_gust: float | None = None
 
     @property
     def label(self):
@@ -50,16 +54,21 @@ def parse_weather(payload, now):
         raise ValueError("Invalid model values")
     if not -80 <= temp <= 65 or not 0 <= cloud <= 100:
         raise ValueError("Out-of-range model values")
-    return Weather(timestamp,float(temp),code,float(cloud))
+    return Weather(timestamp,float(temp),code,float(cloud),
+                   optional_number(c.get('wind_speed_10m'), 500),
+                   optional_number(c.get('wind_direction_10m'), 360),
+                   optional_number(c.get('wind_gusts_10m'), 500))
 
 def fetch_weather(now):
     query = urlencode({"latitude":LATITUDE,"longitude":LONGITUDE,
-                       "current":"temperature_2m,weather_code,cloud_cover",
+                       "current":"temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+                       "wind_speed_unit":"kmh",
                        "timezone":"GMT","temperature_unit":"celsius"})
     try:
         with urlopen(Request(URL+query,headers={"User-Agent":"LofiSeasons/4.0"}),timeout=10) as response:
             weather = parse_weather(json.loads(response.read(65536)),now)
         print(f"Weather: {weather.label}; {weather.temperature:.1f} C; model {weather.time.isoformat()}")
+        print(wind_label(weather))
         return weather
     except (OSError, URLError, ValueError, KeyError, TypeError, OverflowError) as exc:
         print(f"Weather unavailable: {type(exc).__name__}")
@@ -116,7 +125,7 @@ def weather_overlay(weather):
     if code in RAIN:
         count = 52 if code in {65,82,95,96,99} else 32 if code not in {51,53,55,56,57} else 16
         parts.append('<g id="weather-rain" stroke="#C7E0F2" stroke-width="1.15" stroke-linecap="round" opacity=".65">' + ''.join(
-            f'<g transform="translate({(i*67)%330-5} {(i*43)%225-25})"><path class="weather-rain" d="M0 0l-4 13" style="animation-delay:-{(i%17)*.071:.3f}s"/></g>'
+            f'<g transform="translate({(i*67)%330-5} {(i*43)%225-25})"><path class="weather-rain" d="M0 0l{rain_slant(weather):.2f} 13" style="animation-delay:-{(i%17)*.071:.3f}s"/></g>'
             for i in range(count)) + '</g>')
     if code in STORM:
         parts.append('<g id="weather-storm"><path class="weather-flash" d="M198 20l-15 31 18-5-12 30 37-44-18 7 9-19Z" fill="#F9F0D7"/></g>')
@@ -134,4 +143,4 @@ def sky_label(now, weather, phase):
         weather_text = "Weather unavailable"
     else:
         weather_text = f"{weather.temperature:.0f}°C · {weather.label} · {weather.time.astimezone(ZONE):%H:%M} BRT · Open-Meteo"
-    return f'<g id="sky-status"><rect x="24" y="245" width="852" height="19" rx="6" fill="#101B26" opacity=".88"/><text x="38" y="258" font-family="system-ui,Arial,sans-serif" font-size="10" fill="#F1EDE1">Araguari, MG · {weather_text}</text><text x="862" y="258" text-anchor="end" font-family="system-ui,Arial,sans-serif" font-size="10" fill="#F1EDE1">Moon · {name} · {fraction*100:.0f}% lit</text></g>'
+    return f'<g id="sky-status"><rect x="24" y="245" width="852" height="19" rx="6" fill="#101B26" opacity=".88"/><text x="38" y="258" font-family="system-ui,Arial,sans-serif" font-size="10" fill="#F1EDE1">Araguari, MG · {weather_text}</text><text id="wind-status" x="510" y="258" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="10" fill="#F1EDE1">{wind_label(weather)}</text><text x="862" y="258" text-anchor="end" font-family="system-ui,Arial,sans-serif" font-size="10" fill="#F1EDE1">Moon · {name} · {fraction*100:.0f}% lit</text></g>'

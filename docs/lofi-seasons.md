@@ -139,3 +139,17 @@ Clouds/precipitation and holidays still apply. The footer greetings continue
 to use conventional local clock hours. Calculations work offline; standard
 horizon/refraction assumptions, terrain, and scheduled render/cache delays
 limit apparent precision. Civil twilight is the chosen lighting boundary.
+
+## Real wind motion
+
+Open-Meteo current conditions now include 10-metre wind speed, direction
+and gusts in km/h. The status strip shows available wind data and the compass
+bearing FROM which wind blows. All four window scenes use a stylized east-west
+projection (east at right), with bounded wind-driven canopy sway, seasonal
+particle drift, cloud motion and precipitation slant. Gusts modulate sway
+amplitude. North/south wind has no horizontal component; sway still reflects
+speed. The movement is illustrative, not a fluid simulation. Missing/invalid
+wind fields do not discard otherwise valid weather; the status indicates wind
+unavailable when speed is missing, and lateral drift defaults to zero without
+a valid direction. Reduced-motion preferences are respected. No new API call,
+secret or schedule is required.

@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, sky_label, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
+from wind_conditions import wind_css
 from solar_conditions import solar_period, solar_state, solar_lighting, sun_window_position, solar_summary
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -222,6 +223,7 @@ def header_values(season, now, weather=None):
     return {
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
         "SKY_STATUS":sky_label(now, weather, phase),
+        "WIND_CSS":wind_css(weather),
         "SNOW_OPACITY":"1" if weather is not None and weather.code in SNOW else "0",
         "WINTER_GROUND":"#D2E3ED" if weather is not None and weather.code in SNOW else "#556F70",
         "OUTDOOR_DETAILS":outdoor,"ROOM_SHADE":room,"WINDOW_SHADE":window,
