@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from html import escape
 import json
@@ -19,9 +20,20 @@ NAME = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 
 def request_json(path, params=None):
     url=API+path+("?" + urlencode(params) if params else "")
-    # Intentionally unauthenticated: only publicly visible information.
-    with urlopen(Request(url,headers={"Accept":"application/vnd.github+json","User-Agent":"LofiSeasons-Public-Activity"}),timeout=12) as r:
-        return json.loads(r.read(4_000_000))
+    headers={"Accept":"application/vnd.github+json","User-Agent":"LofiSeasons-Public-Activity"}
+    token=os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"]="Bearer "+token
+    try:
+        with urlopen(Request(url,headers=headers),timeout=12) as r:
+            return json.loads(r.read(4_000_000))
+    except HTTPError as exc:
+        if not token or exc.code not in (401,403,404,429):
+            raise
+        # A scoped installation token may not permit this public endpoint.
+        headers.pop("Authorization",None)
+        with urlopen(Request(url,headers=headers),timeout=12) as r:
+            return json.loads(r.read(4_000_000))
 
 def parse_instant(value):
     dt=datetime.fromisoformat(value.replace("Z","+00:00"))

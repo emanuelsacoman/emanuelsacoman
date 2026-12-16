@@ -68,6 +68,7 @@ jobs:
       - name: Validate generated snakes and render the living studio and daily message
         env:
           SELECTED_SEASON: ${{ inputs.season || 'auto' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - <<'PY'
           import pathlib, xml.etree.ElementTree as ET

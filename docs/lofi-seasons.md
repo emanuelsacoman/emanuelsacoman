@@ -232,9 +232,10 @@ with indexed public commits toward 1,000; the monitor shows the latest indexed
 public commit's repository, short SHA and date, except on Programmer's Day.
 These are not the entire GitHub contribution graph. The profile repository is
 excluded to avoid counting automation. Forks and private repositories are
-excluded from repository/language/star counts. Data comes from unauthenticated
-public GitHub REST requests; no credentials or private commit contents are
-stored. A compact public snapshot is refreshed at most every six hours after
+excluded from repository/language/star counts. Data comes from public GitHub REST queries using the ephemeral Actions token
+when available (with unauthenticated fallback); repository privacy is checked
+explicitly and commit search is constrained to public resources. No credentials
+or private commit contents are stored. A compact public snapshot is refreshed at most every six hours after
 success; previous data may be used for up to 24 hours on API failure, marked
 cached. Missing counts show a dash, not a fabricated zero. Offline previews
 skip network access. Achievements show current threshold status, not permanent
