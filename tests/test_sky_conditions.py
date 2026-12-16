@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from sky_conditions import Weather, parse_weather, fetch_weather, moon_phase, moon_svg, CODES
 from living_studio import render_studio, PALETTES
+from lunar_conditions import lunar_sky
 
 class SkyConditionsTest(unittest.TestCase):
     def setUp(self):
@@ -54,7 +55,7 @@ class SkyConditionsTest(unittest.TestCase):
                     ids = {el.get("id") for el in root.iter()}
                     outdoor = next(el for el in root.iter() if el.get("clip-path")=="url(#outside)")
                     self.assertIn("sky-status",ids)
-                    self.assertIn("moon",ids)
+                    self.assertEqual("moon" in ids,lunar_sky(self.now).above_horizon)
                     self.assertIn("Open-Meteo",svg)
                     self.assertIn("23°C",svg)
                     self.assertIn("01:00 BRT",svg)

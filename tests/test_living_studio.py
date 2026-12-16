@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from living_studio import render_studio, update_studio, period_for, season_window, header_values, calendar_values, holiday_for, ZONE, PALETTES
 from detect_season import transitions
 from solar_conditions import solar_day
+from lunar_conditions import lunar_sky
 
 class LivingStudioTest(unittest.TestCase):
     def test_all_sixteen_scenes(self):
@@ -22,7 +23,8 @@ class LivingStudioTest(unittest.TestCase):
                     assets = render_studio(season,now)
                     self.assertEqual(len(assets),2)
                     header = assets["header-living.svg"]
-                    self.assertIn('id="moon"' if period=="night" else 'id="sun"',header)
+                    self.assertEqual('id="moon"' in header,lunar_sky(now).above_horizon)
+                    self.assertEqual('id="sun"' in header,period!="night")
                     self.assertIn('id="living-ornaments"',header)
                     self.assertIn('class="clock-hour"',header)
                     self.assertIn('class="clock-minute"',header)

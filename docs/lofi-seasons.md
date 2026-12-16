@@ -153,3 +153,18 @@ wind fields do not discard otherwise valid weather; the status indicates wind
 unavailable when speed is missing, and lateral drift defaults to zero without
 a valid direction. Reduced-motion preferences are respected. No new API call,
 secret or schedule is required.
+
+## Real lunar position
+
+The Moon uses topocentric PyEphem altitude and azimuth for the same Araguari
+city-center coordinates as solar calculations. It is drawn only when its
+center is above the geometric horizon, including daytime, with subdued
+daylight contrast. The whole sky is projected onto an artistic east-west
+window (east on the right, altitude drives height); this is not the field of
+view of a physical window. Terrain and clouds can obscure the Moon. Near the
+horizon the seasonal scenery may cover it. The illumination phase remains
+astronomical; its orientation is still stylized. The calendar now shows
+altitude, azimuth (north=0, east=90), horizon state and the next moonrise and
+moonset, each with its own local date and time in BRT. Rise/set calculations
+use the geometric center with no atmospheric refraction, not observed limb
+contact. All computations work offline and are sampled by existing Actions.

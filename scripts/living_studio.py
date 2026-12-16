@@ -12,6 +12,7 @@ from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, sky_label, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
+from lunar_conditions import lunar_sky, moon_window_position, lunar_position_label, lunar_events_label
 from solar_conditions import solar_period, solar_state, solar_lighting, sun_window_position, solar_summary
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,14 +194,17 @@ def header_values(season, now, weather=None):
     state = solar_state(local)
     top, bottom, room, window, lamp, halo = solar_lighting(local, SKY[season])
     phase = moon_phase(now)
+    moon = lunar_sky(now)
     if period == "night":
-        celestial = moon_svg(phase[0], phase[1])
-        celestial += ''.join(f'<circle cx="{8+(i*47)%303}" cy="{5+(i*29)%75}" r="{1.2 if i%4==0 else .65}" fill="#F1F5F9" class="star" style="animation-delay:-{i*.21}s"/>' for i in range(24))
+        celestial = ''.join(f'<circle cx="{8+(i*47)%303}" cy="{5+(i*29)%75}" r="{1.2 if i%4==0 else .65}" fill="#F1F5F9" class="star" style="animation-delay:-{i*.21}s"/>' for i in range(24))
     elif state == "Daylight":
         x,y = sun_window_position(now)
         celestial = f'<g id="sun"><circle cx="{x}" cy="{y}" r="34" fill="#FFDCA0" opacity=".18"/><circle cx="{x}" cy="{y}" r="23" fill="#FFF0C5"/></g>'
     else:
         celestial = ""  # Sun is below the horizon in civil twilight.
+    if moon.above_horizon:
+        x, y = moon_window_position(moon)
+        celestial += moon_svg(phase[0], phase[1], x, y, daylight=state=="Daylight")
     outdoor = ""
     if season == "summer" and period in ("evening","night") and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
@@ -244,6 +248,8 @@ def calendar_values(season, now):
         "SEASON_LABEL":f'{PALETTES[season]["label"]} {local.year}' + (" · preview" if preview else ""),
         "COUNTDOWN":f'{days} {"day" if days == 1 else "days"} until {following[1]}',
         "PROGRESS":str(int(progress)),"PERIOD":solar_summary(local),
+        "LUNAR_POSITION":lunar_position_label(lunar_sky(now)),
+        "LUNAR_EVENTS":lunar_events_label(lunar_sky(now)),
         "BAR_WIDTH":str(round(856*progress/100, 2)),
     }
 

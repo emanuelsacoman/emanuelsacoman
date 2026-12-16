@@ -90,7 +90,7 @@ def moon_phase(now):
         name = "Waxing gibbous" if waxing else "Waning gibbous"
     return fraction, waxing, name
 
-def moon_svg(fraction, waxing):
+def moon_svg(fraction, waxing, x=236, y=39, daylight=False):
     # Stylized southern-hemisphere convention, not the actual parallactic angle.
     r = 17
     shape = ""
@@ -100,9 +100,11 @@ def moon_svg(fraction, waxing):
         rx = abs(2*fraction-1)*r
         terminator = "L0 -17" if rx < .001 else f"A{rx:.4f} 17 0 0 {0 if fraction>.5 else 1} 0 -17"
         shape = f'<path d="M0 -17A17 17 0 0 0 0 17{terminator}Z" fill="#EAF2FF"/>'
-    return ('<g id="moon" transform="translate(236 39)">'
-            '<circle r="26" fill="#DDE8F5" opacity=".10"/>'
-            '<circle r="17" fill="#16213E" stroke="#8296B4" stroke-width=".5"/>'
+    opacity = .55 if daylight else 1
+    halo = 0 if daylight else .03 + .12*fraction
+    return (f'<g id="moon" transform="translate({x:g} {y:g}) scale(.82)" opacity="{opacity:g}">'
+            f'<circle r="26" fill="#DDE8F5" opacity="{halo:.3f}"/>'
+            '<circle r="17" fill="#16213E" stroke="#8296B4" stroke-width=".5" opacity=".25"/>'
             f'<g transform="scale({1 if waxing else -1} 1)">{shape}</g></g>')
 
 def cloud_svg(weather, period):

@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from solar_conditions import solar_day, solar_period, solar_state, solar_lighting, sun_window_position, ZONE
 from living_studio import render_studio, PALETTES, SKY
+from lunar_conditions import lunar_sky
 
 class SolarConditionsTest(unittest.TestCase):
     def test_seasonal_day_lengths_and_events(self):
@@ -41,7 +42,7 @@ class SolarConditionsTest(unittest.TestCase):
                     header=ET.fromstring(assets["header-living.svg"])
                     ids={el.get("id") for el in header.iter()}
                     self.assertEqual("sun" in ids,state=="Daylight")
-                    self.assertEqual("moon" in ids,state=="Night")
+                    self.assertEqual("moon" in ids,lunar_sky(now).above_horizon)
                     self.assertIn(state,assets["calendar-living.svg"])
                     self.assertIn(f"Rise {day.sunrise:%H:%M}",assets["calendar-living.svg"])
                     self.assertIn(f"Set {day.sunset:%H:%M}",assets["calendar-living.svg"])
