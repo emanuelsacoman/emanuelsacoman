@@ -12,6 +12,7 @@ from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, sky_label, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
+from easter_eggs import egg_art, CSS as EGG_CSS
 from lunar_conditions import lunar_sky, moon_window_position, lunar_position_label, lunar_events_label
 from solar_conditions import solar_period, solar_state, solar_lighting, sun_window_position, solar_summary
 
@@ -205,6 +206,8 @@ def header_values(season, now, weather=None):
     if moon.above_horizon:
         x, y = moon_window_position(moon)
         celestial += moon_svg(phase[0], phase[1], x, y, daylight=state=="Daylight")
+    indoor_eggs, sky_eggs = egg_art(now, state, weather, p["icon"])
+    celestial += sky_eggs
     outdoor = ""
     if season == "summer" and period in ("evening","night") and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
@@ -228,6 +231,7 @@ def header_values(season, now, weather=None):
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
         "SKY_STATUS":sky_label(now, weather, phase),
         "WIND_CSS":wind_css(weather),
+        "EGG_CSS":EGG_CSS, "INDOOR_EGGS":indoor_eggs,
         "SNOW_OPACITY":"1" if weather is not None and weather.code in SNOW else "0",
         "WINTER_GROUND":"#D2E3ED" if weather is not None and weather.code in SNOW else "#556F70",
         "OUTDOOR_DETAILS":outdoor,"ROOM_SHADE":room,"WINDOW_SHADE":window,

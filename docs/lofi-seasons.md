@@ -168,3 +168,19 @@ altitude, azimuth (north=0, east=90), horizon state and the next moonrise and
 moonset, each with its own local date and time in BRT. Rise/set calculations
 use the geometric center with no atmospheric refraction, not observed limb
 contact. All computations work offline and are sampled by existing Actions.
+
+## Rare decorative surprises
+
+Four independent daily draws use SHA-256 of the Brasília calendar date and
+an event-specific key: indoor butterfly (5%), decorative shooting star (3%),
+small desk robot (2%), and fictional UFO (0.5%). These probabilities describe
+daily selection, not the probability per visit or per Actions run. The
+butterfly is shown during daylight, the robot all day, and both sky events
+only at night and when available weather is not rainy, foggy, snowy or at
+least 70% cloudy. If weather is unavailable, the sky events can still render
+as fictional decoration. The same day's selections are shared by all four
+themes, survive reruns, and reset at local midnight. Multiple events can
+coexist; no rainbow or cat event is included. Outdoor events remain behind
+the window frame and clouds. The animations honor reduced motion; they
+require no extra API or workflow. No astronomical meteor forecast or UFO
+observation is implied.
