@@ -55,3 +55,23 @@ The same four daily scheduled runs update all assets, with no commit if the
 resulting files are unchanged. Project links point only to public resources;
 private repositories are not linked. The original biography and game media
 remain intact.
+
+## Animated clock and simplified layout
+
+The My Projects section (including its gameplay block) is no longer displayed;
+all previous project artwork remains in Git history and the assets directory.
+The README and its template now reference 21 seasonal assets each.
+
+All four clock faces animate the hour, minute and second hands at the real
+rates of 12 hours, 60 minutes and 60 seconds per revolution. Their initial
+angles are calculated from Brasília time, including seconds. The small
+"Sync HH:MM BRT" label is the last successful render time, not a live digital
+clock. Reduced motion disables the hand animations. A scheduled run every
+15 minutes refreshes the header, calendar and messages; contribution snakes
+refresh only at the original four daily times (and on push/manual runs).
+GitHub blocks JavaScript inside README SVG images. Animations advance from the
+last synchronization when the image is loaded, not from the visitor's clock.
+Workflow delays, image caching and reopening the page can therefore introduce
+an offset. A truly synchronized clock on every page load would require a
+separately hosted dynamic service; this repository does not deploy one.
+Scheduled updates still require merging into the default branch.

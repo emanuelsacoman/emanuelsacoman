@@ -83,8 +83,9 @@ def header_values(season, now):
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial,
         "OUTDOOR_DETAILS":outdoor,"ROOM_SHADE":room,"WINDOW_SHADE":window,
         "LAMP_OPACITY":lamp,"LAMP_HALO":halo,
-        "HOUR_ANGLE":f"{(local.hour%12)*30+local.minute*.5:g}",
-        "MINUTE_ANGLE":str(local.minute*6),"CLOCK_LABEL":local.strftime("%H:%M"),
+        "HOUR_ANGLE":f"{(local.hour%12)*30+local.minute*.5+local.second/120:.6f}",
+        "MINUTE_ANGLE":f"{local.minute*6+local.second*.1:g}",
+        "SECOND_ANGLE":str(local.second*6),"CLOCK_LABEL":local.strftime("%H:%M"),
         "MONTH":calendar.month_abbr[local.month].upper(),"DAY":str(local.day),
         "SHELF":shelf,"HOLIDAY":holiday_art(holiday_for(local),p["icon"]),
     }

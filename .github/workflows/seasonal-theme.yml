@@ -3,6 +3,8 @@ name: Lofi Seasons — update profile
 on:
   schedule:
     - cron: '17 3,9,15,21 * * *'
+    - cron: '2,32,47 * * * *'
+    - cron: '17 0-2,4-8,10-14,16-20,22-23 * * *'
   push:
     branches:
       - feature/lofi-seasons
@@ -51,6 +53,7 @@ jobs:
       - name: Validate all four themes and astronomical transitions
         run: python -m unittest discover -s tests -v
       - name: Refresh the four contribution animations
+        if: github.event_name != 'schedule' || github.event.schedule == '17 3,9,15,21 * * *'
         uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
@@ -85,5 +88,5 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(profile): update seasonal theme and contribution animations"
+          git commit -m "chore(profile): synchronize studio clock and seasonal theme"
           git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

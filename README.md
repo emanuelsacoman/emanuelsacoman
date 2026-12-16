@@ -54,31 +54,6 @@
   <img src="./assets/seasons/spring/tech-unity.svg" width="12.5%" alt="Unity" />
 </div>
 
-<div align="left">
-  <h3><img src="./assets/seasons/spring/section-projects.svg" width="100%" alt="My projects" /></h3>
-  <div align="center">
-  <a href="https://lofiradio.web.app/"><img src="./assets/seasons/spring/project-lofi-radio.svg" width="48%" alt="Lofi Radio — Music for focus and relaxation" /></a>
-  <img src="./assets/seasons/spring/project-cafe-sacoman.svg" width="48%" alt="Café Sacoman — E-commerce platform" />
-  <br>
-  <img src="./assets/seasons/spring/project-square-waves.svg" width="48%" alt="Square Waves — Indie game development" />
-  <a href="https://github.com/emanuelsacoman/CodeBucket-website"><img src="./assets/seasons/spring/project-codebucket.svg" width="48%" alt="CodeBucket — Discord developer bot" /></a>
-  <br>
-  <a href="https://github.com/emanuelsacoman/deckfall"><img src="./assets/seasons/spring/project-deckfall.svg" width="48%" alt="Deckfall — Web-based card game" /></a>
-  <a href="https://github.com/emanuelsacoman/The-Earth-Information-Jukebox"><img src="./assets/seasons/spring/project-earth-jukebox.svg" width="48%" alt="Earth Information Jukebox — Earth data sonification" /></a>
-  </div>
-  <h4>🎮 Square Waves — gameplay</h4>
-  <p>A project i'm working on</p>
-  <img src="./assets/seasons/spring/rail-game-top.svg" width="100%" alt="" />
-  <img src="https://i.postimg.cc/dVKXxt0d/8cx-cC.png" width="100%">
-
-<div align="center">
-  <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWFnMXl0MXJ0ZHhqYmZ3b2d1djFkcG81b3Rmb2VmN2RsMmo1dXJmeiZlcD12MV9pbnRlcm5naWZfYnlfaWQmY3Q9Zw/yReUo9Iaa2Qw9M5bi4/giphy.gif" width="49%" />
-  <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3U2ZHlpdHhyOXFwbXYwMDUxZzNmaWV6NmI4ZWJrOW0xOHJ0NjFmbiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/T5y0G99gXTgWOvjuJe/giphy.gif" width="49%" />
-  
-</div>
-  <img src="./assets/seasons/spring/rail-game-bottom.svg" width="100%" alt="" />
-</div>
-
 <h3 align="left"><img src="./assets/seasons/spring/section-activity.svg" width="100%" alt="Development activity" /></h3>
 
 <div align="center">
