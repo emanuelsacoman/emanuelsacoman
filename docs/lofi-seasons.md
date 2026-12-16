@@ -37,3 +37,21 @@ at 03:17, 09:17, 15:17 and 21:17 UTC (00:17, 06:17, 12:17 and 18:17 in UTC-3).
 The message is updated only when it changes, and the workflow still runs on
 qualifying preview-branch pushes. Scheduled runs and image caches may delay
 visibility; the footer is not a live clock.
+
+## Living Studio V3
+
+The 4 seasons combine with 4 Brasília time periods (16 scenes). The immutable
+SVG templates are rendered on each run; the sky, sun or moon, stars, room
+lighting, lamp, seasonal shelf objects, analog clock and desk date change.
+Summer has butterflies by day and fireflies in the evening/night. Holiday
+ornaments appear on Halloween, Christmas Eve/Day and New Year's Eve/Day.
+The calendar uses the real astronomical boundaries even in manual preview
+mode (a preview label distinguishes a non-current season). Cards for six
+projects and the calendar have CSS light/dark variants; GitHub's rendering
+context determines whether the preference is inherited. The artwork remains
+seasonal and is independent of the viewer's theme. The clock shows the last
+rendered Brasília time, not a live clock. No location or weather API is used.
+The same four daily scheduled runs update all assets, with no commit if the
+resulting files are unchanged. Project links point only to public resources;
+private repositories are not linked. The original biography and game media
+remain intact.

@@ -11,6 +11,7 @@ ZONE = ZoneInfo("America/Sao_Paulo")
 SEASONS = ("spring", "summer", "autumn", "winter")
 MESSAGE = re.compile(r'(<text id="season-message"[^>]*>)[^<]*(</text>)')
 SPECIAL = {
+    (10, 31): "A cozy Halloween, with a little autumn magic.",
     (1, 1): "Happy New Year! A fresh page, a new beginning.",
     (12, 24): "A quiet Christmas Eve, filled with warmth.",
     (12, 25): "Merry Christmas! Enjoy the little moments.",
@@ -39,7 +40,14 @@ PHRASES = {
     ),
 }
 
-def message_for(now: datetime) -> str:
+SEASONAL = {
+    "spring": ("Let new ideas bloom.", "Small beginnings can grow into wonderful things."),
+    "summer": ("Make space for sunlight and fresh ideas.", "Take a sunny moment for yourself."),
+    "autumn": ("Let go of what no longer serves you.", "Warm colors, quiet moments, steady progress."),
+    "winter": ("Find warmth in the little things.", "Even quiet days can move us forward."),
+}
+
+def message_for(now: datetime, season=None) -> str:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("An offset-aware datetime is required")
     local = now.astimezone(ZONE)
@@ -48,12 +56,15 @@ def message_for(now: datetime) -> str:
         return special
     hour = local.hour
     period = "night" if hour < 6 else "morning" if hour < 12 else "afternoon" if hour < 18 else "evening"
+    if season in SEASONAL and local.date().toordinal() % 3 == 0:
+        return SEASONAL[season][local.date().toordinal() % 2]
     return PHRASES[period][local.date().toordinal() % len(PHRASES[period])]
 
 def update_footers(now=None, root: Path = ROOT) -> int:
-    message = escape(message_for(now if now is not None else datetime.now(timezone.utc)), quote=False)
+    now = now if now is not None else datetime.now(timezone.utc)
     pending = []
     for season in SEASONS:
+        message = escape(message_for(now, season), quote=False)
         path = root / "assets" / "seasons" / season / "footer-dynamic.svg"
         old = path.read_text(encoding="utf-8")
         new, count = MESSAGE.subn(lambda m: m.group(1) + message + m.group(2), old)

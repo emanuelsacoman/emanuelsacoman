@@ -1,0 +1,26 @@
+{
+  "spring": [
+    "#E8B5A6",
+    "#F8DBAD",
+    "#A6C8C4",
+    "#F6D5DC"
+  ],
+  "summer": [
+    "#F6B887",
+    "#FFE6B2",
+    "#5DB9DB",
+    "#D6F0E8"
+  ],
+  "autumn": [
+    "#CA8368",
+    "#F7D0A0",
+    "#7C4B47",
+    "#F6C98C"
+  ],
+  "winter": [
+    "#A7A9C8",
+    "#E8D8DC",
+    "#526D99",
+    "#CADDEB"
+  ]
+}

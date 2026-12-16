@@ -1,0 +1,134 @@
+"""Render the living seasonal studio from immutable SVG templates."""
+from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from html import escape
+import calendar
+import json
+import math
+import re
+import xml.etree.ElementTree as ET
+from detect_season import transitions, detect_season
+
+ROOT = Path(__file__).resolve().parents[1]
+ZONE = ZoneInfo("America/Sao_Paulo")
+PALETTES = json.loads((ROOT / "scripts/palettes.json").read_text(encoding="utf-8"))
+SKY = json.loads((ROOT / "scripts/studio_sky.json").read_text(encoding="utf-8"))
+TOKEN = re.compile(r"\{\{([A-Z_]+)\}\}")
+PERIODS = ("night", "morning", "afternoon", "evening")
+
+def period_for(local):
+    h = local.hour
+    return "night" if h < 6 else "morning" if h < 12 else "afternoon" if h < 18 else "evening"
+
+def season_window(now):
+    now = now.astimezone(timezone.utc)
+    events = sorted((instant, name) for year in range(now.year - 1, now.year + 2)
+                    for name, instant in transitions(year))
+    previous = max(e for e in events if e[0] <= now)
+    following = min(e for e in events if e[0] > now)
+    progress = min(100, max(0, (now - previous[0]).total_seconds() / (following[0] - previous[0]).total_seconds() * 100))
+    days = math.ceil((following[0] - now).total_seconds() / 86400)
+    return previous, following, progress, days
+
+def holiday_for(local):
+    day = (local.month, local.day)
+    if day == (10, 31):
+        return "halloween"
+    if day in ((12, 24), (12, 25)):
+        return "christmas"
+    if day in ((12, 31), (1, 1)):
+        return "new-year"
+    return "none"
+
+def holiday_art(kind, accent):
+    if kind == "halloween":
+        return '<g id="holiday-halloween" transform="translate(237 25)"><ellipse cx="14" cy="10" rx="14" ry="9" fill="#E68C48"/><ellipse cx="14" cy="10" rx="8" ry="9" fill="none" stroke="#B85B32"/><path d="M14 1V-3" stroke="#83A67C" stroke-width="3"/><path d="M6 7l3-3 3 3M16 7l3-3 3 3M9 13q5 4 10 0" fill="#38241F"/></g>'
+    if kind == "christmas":
+        return '<g id="holiday-christmas"><path d="M185 28Q265 49 345 28" stroke="#708E65" stroke-width="2" fill="none"/>' + ''.join(f'<circle cx="{185+i*20}" cy="{int(28+20*math.sin(i*math.pi/8))}" r="3" fill="{c}" class="star" style="animation-delay:-{i*.4}s"/>' for i,c in enumerate(["#F8D88C","#E89593","#8BC9A2","#F8D88C","#E89593","#8BC9A2","#F8D88C","#E89593","#8BC9A2"])) + '</g>'
+    if kind == "new-year":
+        return '<g id="holiday-new-year" transform="translate(248 29)" stroke="#F8D88C" fill="none"><path d="M0-10V-3M0 3V10M-10 0H-3M3 0H10M-7-7L-3-3M3 3L7 7M7-7L3-3M-3 3L-7 7"/><circle cx="21" cy="-6" r="2" fill="#F8D88C" class="star"/><circle cx="-20" cy="7" r="2" fill="#F8D88C" class="star"/></g>'
+    return ""
+
+def header_values(season, now):
+    local = now.astimezone(ZONE)
+    period = period_for(local)
+    p = PALETTES[season]
+    dawn1, dawn2, day1, day2 = SKY[season]
+    top, bottom, room, window, lamp, halo = {
+        "night": ("#101A36", "#34466A", ".43", ".34", ".28", ".14"),
+        "morning": (dawn1, dawn2, ".04", "0", ".04", "0"),
+        "afternoon": (day1, day2, "0", "0", ".035", "0"),
+        "evening": ("#735476", "#E9A47C", ".20", ".17", ".20", ".10"),
+    }[period]
+    if period == "night":
+        celestial = '<g id="moon"><circle cx="236" cy="39" r="26" fill="#DDE8F5" opacity=".12"/><circle cx="236" cy="39" r="17" fill="#EAF2FF"/><circle cx="243" cy="34" r="15" fill="#16213E"/></g>'
+        celestial += ''.join(f'<circle cx="{8+(i*47)%303}" cy="{5+(i*29)%75}" r="{1.2 if i%4==0 else .65}" fill="#F1F5F9" class="star" style="animation-delay:-{i*.21}s"/>' for i in range(24))
+    else:
+        x,y = {"morning":(70,65),"afternoon":(190,35),"evening":(245,85)}[period]
+        celestial = f'<g id="sun"><circle cx="{x}" cy="{y}" r="34" fill="#FFDCA0" opacity=".18"/><circle cx="{x}" cy="{y}" r="23" fill="#FFF0C5"/></g>'
+    outdoor = ""
+    if season == "summer" and period in ("evening","night"):
+        outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
+    elif season == "summer":
+        outdoor = '<g class="cloud" fill="#F4CE71"><path d="M136 110q-8-10-9-1q0 6 9 2q9 4 9-2q-1-9-9 1Z"/><path d="M200 132q-6-8-7-1q0 5 7 2q7 3 7-2q-1-7-7 1Z"/></g>'
+    # Seasonal object on the indoor shelf, not on the window plane.
+    shelf = {
+        "spring": '<path d="M96 16V5" stroke="#A8C69F"/><g fill="#E8A5B7"><circle cx="96" cy="3" r="4"/><circle cx="92" cy="6" r="3"/><circle cx="100" cy="6" r="3"/></g>',
+        "summer": '<circle cx="96" cy="7" r="5" fill="#F4CE71"/><path d="M96-1V-4M96 15V18M88 7H85M104 7H107" stroke="#F4CE71"/>',
+        "autumn": '<path d="M96 16Q82 3 97 0Q111 7 96 16Z" fill="#D48C4E"/><path d="M96 16V3" stroke="#F3CB86"/>',
+        "winter": '<path d="M96 0V16M89 4L103 12M103 4L89 12" stroke="#BCD9E8" stroke-width="1.6"/>',
+    }[season]
+    return {
+        "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial,
+        "OUTDOOR_DETAILS":outdoor,"ROOM_SHADE":room,"WINDOW_SHADE":window,
+        "LAMP_OPACITY":lamp,"LAMP_HALO":halo,
+        "HOUR_ANGLE":f"{(local.hour%12)*30+local.minute*.5:g}",
+        "MINUTE_ANGLE":str(local.minute*6),"CLOCK_LABEL":local.strftime("%H:%M"),
+        "MONTH":calendar.month_abbr[local.month].upper(),"DAY":str(local.day),
+        "SHELF":shelf,"HOLIDAY":holiday_art(holiday_for(local),p["icon"]),
+    }
+
+def calendar_values(season, now):
+    local = now.astimezone(ZONE)
+    previous, following, progress, days = season_window(now)
+    active = previous[1]
+    preview = season != active
+    return {
+        "SEASON_LABEL":f'{PALETTES[season]["label"]} {local.year}' + (" · preview" if preview else ""),
+        "COUNTDOWN":f'{days} {"day" if days == 1 else "days"} until {following[1]}',
+        "PROGRESS":str(int(progress)),"PERIOD":period_for(local).capitalize(),
+        "BAR_WIDTH":str(round(856*progress/100, 2)),
+    }
+
+def render_template(template, values):
+    out = TOKEN.sub(lambda m: values[m.group(1)], template)
+    if "{{" in out or "}}" in out:
+        raise ValueError("Unresolved living studio token")
+    ET.fromstring(out)
+    return out
+
+def render_studio(season, now, root=ROOT):
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("An offset-aware datetime is required")
+    source = root / "templates" / "studio"
+    return {
+        "header-living.svg":render_template((source / f"{season}.svg.template").read_text(encoding="utf-8"), header_values(season, now)),
+        "calendar-living.svg":render_template((source / f"{season}-calendar.svg.template").read_text(encoding="utf-8"), calendar_values(season, now)),
+    }
+
+def update_studio(now, selected, root=ROOT):
+    # All four previews stay synchronized, while the README selects one season.
+    if selected not in PALETTES:
+        raise ValueError("Unknown season")
+    pending = []
+    for season in PALETTES:
+        for name, new in render_studio(season, now, root).items():
+            path = root / "assets" / "seasons" / season / name
+            if not path.exists() or path.read_text(encoding="utf-8") != new:
+                pending.append((path,new))
+    for path,new in pending:
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(new,encoding="utf-8")
+        tmp.replace(path)
+    return len(pending)

@@ -61,7 +61,7 @@ jobs:
             assets/seasons/winter/snake.svg?palette=github-dark&color_snake=#EAF2FF&color_dots=#172438,#2C4562,#4B708D,#7797B5,#BCD9E8
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Validate generated snakes and render the selected theme and daily message
+      - name: Validate generated snakes and render the living studio and daily message
         env:
           SELECTED_SEASON: ${{ inputs.season || 'auto' }}
         run: |
@@ -78,7 +78,7 @@ jobs:
       - name: Commit only changed generated files to the triggering branch
         shell: bash
         run: |
-          git add -- README.md assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic}.svg
+          git add -- README.md assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic,header-living,calendar-living}.svg
           if git diff --cached --quiet; then
             echo "No changes needed."
             exit 0

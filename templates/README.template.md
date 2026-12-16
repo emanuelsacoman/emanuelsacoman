@@ -1,6 +1,10 @@
 <!-- Generated from templates/README.template.md; edit the template, not this file. Theme: {{LABEL}} -->
 <div align="center">
-  <img src="./assets/seasons/{{SEASON}}/header-studio.svg" width="100%" alt="Emanuel Sacoman — Software Engineer" />
+  <img src="./assets/seasons/{{SEASON}}/header-living.svg" width="100%" alt="Emanuel Sacoman — Software Engineer" />
+</div>
+
+<div align="center">
+  <img src="./assets/seasons/{{SEASON}}/calendar-living.svg" width="100%" alt="Seasonal calendar and time of day" />
 </div>
 
 <div align="center">
@@ -52,9 +56,17 @@
 
 <div align="left">
   <h3><img src="./assets/seasons/{{SEASON}}/section-projects.svg" width="100%" alt="My projects" /></h3>
-  <h4>🎧 <a href="https://lofiradio.web.app/">Lofi Radio</a></h4>
-  <p>Music for focus and relaxation.</p>
-  <h4>🎮 Square Waves</h4>
+  <div align="center">
+  <a href="https://lofiradio.web.app/"><img src="./assets/seasons/{{SEASON}}/project-lofi-radio.svg" width="48%" alt="Lofi Radio — Music for focus and relaxation" /></a>
+  <img src="./assets/seasons/{{SEASON}}/project-cafe-sacoman.svg" width="48%" alt="Café Sacoman — E-commerce platform" />
+  <br>
+  <img src="./assets/seasons/{{SEASON}}/project-square-waves.svg" width="48%" alt="Square Waves — Indie game development" />
+  <a href="https://github.com/emanuelsacoman/CodeBucket-website"><img src="./assets/seasons/{{SEASON}}/project-codebucket.svg" width="48%" alt="CodeBucket — Discord developer bot" /></a>
+  <br>
+  <a href="https://github.com/emanuelsacoman/deckfall"><img src="./assets/seasons/{{SEASON}}/project-deckfall.svg" width="48%" alt="Deckfall — Web-based card game" /></a>
+  <a href="https://github.com/emanuelsacoman/The-Earth-Information-Jukebox"><img src="./assets/seasons/{{SEASON}}/project-earth-jukebox.svg" width="48%" alt="Earth Information Jukebox — Earth data sonification" /></a>
+  </div>
+  <h4>🎮 Square Waves — gameplay</h4>
   <p>A project i'm working on</p>
   <img src="./assets/seasons/{{SEASON}}/rail-game-top.svg" width="100%" alt="" />
   <img src="https://i.postimg.cc/dVKXxt0d/8cx-cC.png" width="100%">
