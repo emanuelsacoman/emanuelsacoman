@@ -28,7 +28,7 @@ def audit_assets(root=ROOT):
         render(season,root)
         for path in (root/"assets"/"seasons"/season).glob("*.svg"):
             # Legacy artwork is parsed too; stricter checks apply to active dynamic scene assets.
-            if path.name in {"header-living.svg","calendar-living.svg","footer-dynamic.svg"}:
+            if path.name in {"header-living.svg","calendar-living.svg","footer-dynamic.svg","observatory.svg"}:
                 audit_svg(path.read_text(encoding="utf-8"))
             else:
                 ET.parse(path)

@@ -5,7 +5,7 @@ from detect_season import detect_season
 from generate_readme import PALETTES, write_readme
 from footer_message import update_footers
 from living_studio import update_studio
-from sky_conditions import fetch_weather
+from sky_conditions import fetch_weather, enrich_air
 
 def main():
     parser = argparse.ArgumentParser()
@@ -16,7 +16,7 @@ def main():
     if now.tzinfo is None or now.utcoffset() is None:
         parser.error("--at requires an explicit UTC offset or Z")
     selected = detect_season(now) if args.season == "auto" else args.season
-    weather = fetch_weather(now) if not args.at else None
+    weather = enrich_air(fetch_weather(now), now) if not args.at else None
     studio_changed = update_studio(now, selected, weather=weather)
     footer_changed = update_footers(now)
     changed = write_readme(selected)

@@ -9,6 +9,7 @@ on:
     branches:
       - feature/lofi-seasons
       - feature/lofi-studio-v2
+      - feature/lofi-environment-v3
       - main
     paths:
       - '.github/workflows/seasonal-theme.yml'
@@ -40,7 +41,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.ref == 'refs/heads/feature/lofi-seasons' || github.ref == 'refs/heads/feature/lofi-studio-v2' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/feature/lofi-seasons' || github.ref == 'refs/heads/feature/lofi-studio-v2' || github.ref == 'refs/heads/feature/lofi-environment-v3' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -84,7 +85,7 @@ jobs:
       - name: Commit only changed generated files to the triggering branch
         shell: bash
         run: |
-          git add -- README.md assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic,header-living,calendar-living}.svg
+          git add -- README.md assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic,header-living,calendar-living,observatory}.svg
           if git diff --cached --quiet; then
             echo "No changes needed."
             exit 0

@@ -17,7 +17,8 @@ CSS = """
 def thermal_mode(weather):
     if weather is None:
         return "neutral"
-    return "hot" if weather.temperature >= 28 else "cold" if weather.temperature <= 15 else "neutral"
+    t = weather.apparent if weather.apparent is not None else weather.temperature
+    return "hot" if t >= 28 else "cold" if t <= 15 else "neutral"
 
 def appliance_art(mode):
     if mode == "hot":

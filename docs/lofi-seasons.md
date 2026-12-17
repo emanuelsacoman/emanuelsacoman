@@ -316,3 +316,11 @@ silhouette vary by season: light green with small pink buds in spring, fuller
 green foliage in summer, olive and amber accents in autumn, and compact cool
 green foliage in winter. This is decorative only; no weather or time logic
 changes. Tests verify the seasonal group and its shelf placement.
+
+## Environment V3
+- PyEphem bright-star asterisms and five classical planets use local topocentric positions above 5 degrees; dark sky only. Same artistic whole-sky east/west projection, not a camera FOV or exact IAU chart. No artificial star positions.
+- Solar/lunar eclipse overlays are approximate geometric estimates (not authoritative contact times). Seasonal meteor animation is decorative and uses approximate annual activity windows; it never claims a real meteor was observed. Sources: https://rhodesmill.org/pyephem/radec.html, https://www.imo.net/calendar/, https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html.
+- Open-Meteo extended current fields, bounded recent hourly precipitation (no future samples), optional CAMS AOD and fallback to original request. Sources: https://open-meteo.com/en/docs and https://open-meteo.com/en/docs/air-quality-api.
+- Feels-like temperature drives thermal props when available. Radiation and cloud cover modulate decorative beams; UV and pressure are informational only. Aerosol haze, ground moisture tint and residual puddles are artistic proxies, not actual local observations. Wetness is reconstructed from the last 12 hours of model precipitation with exponential decay, not persisted observations. No data means no new weather-dependent effect. No external API calls in rendering or offline --at.
+- Optional collapsed Sky Observatory shows timestamped local astronomical and model data; header remains free of diagnostic labels. Existing calendar stays internal.
+- Birds and dew are illustrative, weather-gated; no real animal activity or audio. All effects bounded, reduced-motion CSS, no scripts, no secrets.

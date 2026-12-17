@@ -12,6 +12,8 @@ from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
+from sky_observatory import night_sky_art, eclipse_art, observatory_svg
+from environment_art import CSS as ENV_CSS, light_art, exterior_art, glass_reflection
 from workstation import workstation, CSS as WORKSTATION_CSS
 from easter_eggs import egg_art, foreground_egg_art, CSS as EGG_CSS
 from room_environment import thermal_mode, appliance_art, drink_art, glass_art, shadow_art, CSS as ROOM_CSS
@@ -193,7 +195,7 @@ def header_values(season, now, weather=None):
     phase = moon_phase(now)
     moon = lunar_sky(now)
     if period == "night":
-        celestial = ''.join(f'<circle cx="{8+(i*47)%303}" cy="{5+(i*29)%75}" r="{1.2 if i%4==0 else .65}" fill="#F1F5F9" class="star" style="animation-delay:-{i*.21}s"/>' for i in range(24))
+        celestial = night_sky_art(now,weather)
     elif state == "Daylight":
         x,y = sun_window_position(now)
         celestial = f'<g id="sun"><circle cx="{x}" cy="{y}" r="34" fill="#FFDCA0" opacity=".18"/><circle cx="{x}" cy="{y}" r="23" fill="#FFF0C5"/></g>'
@@ -202,6 +204,7 @@ def header_values(season, now, weather=None):
     if moon.above_horizon:
         x, y = moon_window_position(moon)
         celestial += moon_svg(phase[0], phase[1], x, y, daylight=state=="Daylight")
+    celestial += eclipse_art(now)
     if weather is not None:
         visibility = max(.12, 1-.86*weather.cloud/100)
         if weather.code in RAIN | FOG | SNOW:
@@ -223,6 +226,7 @@ def header_values(season, now, weather=None):
         top = mix_color(top,"#778A9C",daylight*.8)
         bottom = mix_color(bottom,"#B2BCC5",daylight*.8)
         window = str(max(float(window), .18))
+    outdoor += exterior_art(now,weather)
     outdoor += foreground_egg_art(now, state, weather)
     outdoor += weather_overlay(weather)
     mode = thermal_mode(weather)
@@ -239,7 +243,7 @@ def header_values(season, now, weather=None):
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
         "WIND_CSS":wind_css(weather),
         "EGG_CSS":EGG_CSS, "INDOOR_EGGS":indoor_eggs,
-        "ROOM_CSS":ROOM_CSS, "CONDENSATION":glass_art(weather,state),
+        "ROOM_CSS":ROOM_CSS + ENV_CSS, "SUNLIGHT":light_art(now,weather), "GLASS_REFLECTION":glass_reflection(now,weather), "CONDENSATION":glass_art(weather,state),
         "SOLAR_SHADOWS":shadow_art(now,weather), "APPLIANCE":appliance_art(mode),
         "DRINK":drink_art(mode), "DEFAULT_DRINK_OPACITY":"1" if mode=="neutral" else "0",
         "SNOW_OPACITY":"1" if weather is not None and weather.code in SNOW else "0",
@@ -280,6 +284,7 @@ def render_studio(season, now, root=ROOT, weather=None):
     source = root / "templates" / "studio"
     return {
         "header-living.svg":render_template((source / f"{season}.svg.template").read_text(encoding="utf-8"), header_values(season, now, weather)),
+        "observatory.svg":observatory_svg(now, PALETTES[season], weather),
         "calendar-living.svg":render_template((source / f"{season}-calendar.svg.template").read_text(encoding="utf-8"), calendar_values(season, now)),
     }
 

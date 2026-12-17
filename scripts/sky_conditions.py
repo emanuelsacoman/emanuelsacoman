@@ -1,5 +1,5 @@
 """Astronomical phase and bounded, optional Open-Meteo weather retrieval."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from urllib.request import urlopen, Request
@@ -39,10 +39,42 @@ class Weather:
     wind_gust: float | None = None
     humidity: float | None = None
     dew_point: float | None = None
+    apparent: float | None = None
+    precipitation: float | None = None  # mm per model interval
+    pressure: float | None = None
+    visibility: float | None = None
+    radiation: float | None = None
+    uv: float | None = None
+    soil: float | None = None
+    wetness: float | None = None  # dimensionless history-derived visual proxy
+    aerosol: float | None = None
 
     @property
     def label(self):
         return CODES[self.code]
+
+def recent_wetness(payload, now):
+    """Estimate residual wetness from past hourly model precipitation, not saved state."""
+    hourly = payload.get("hourly")
+    if not isinstance(hourly, dict):
+        return None
+    times, rain = hourly.get("time"), hourly.get("precipitation")
+    if not isinstance(times, list) or not isinstance(rain, list) or len(times) != len(rain):
+        return None
+    samples = {}
+    for stamp, value in zip(times, rain):
+        try:
+            t = datetime.fromisoformat(stamp)
+            t = t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
+            age = (now.astimezone(timezone.utc)-t).total_seconds()/3600
+            v = optional_number(value, 500)
+            if 0 <= age <= 12 and v is not None:
+                samples[t] = (age, v)
+        except (ValueError, TypeError, OverflowError):
+            continue
+    if not samples:
+        return None
+    return min(1, sum(v*math.exp(-age/4) for age,v in samples.values())/5)
 
 def parse_weather(payload, now):
     c = payload["current"]
@@ -65,22 +97,50 @@ def parse_weather(payload, now):
                    optional_number(c.get('wind_speed_10m'), 500),
                    optional_number(c.get('wind_direction_10m'), 360),
                    optional_number(c.get('wind_gusts_10m'), 500),
-                   optional_number(c.get('relative_humidity_2m'), 100), dew)
+                   optional_number(c.get('relative_humidity_2m'), 100), dew,
+                   (float(c["apparent_temperature"]) if type(c.get("apparent_temperature")) in (int,float) and -100 <= c["apparent_temperature"] <= 80 else None),
+                   optional_number(c.get("precipitation"), 500),
+                   optional_number(c.get("surface_pressure"), 1200),
+                   optional_number(c.get("visibility"), 100000),
+                   optional_number(c.get("shortwave_radiation"), 1500),
+                   optional_number(c.get("uv_index"), 30),
+                   optional_number(c.get("soil_moisture_0_to_1cm"), 1),
+                   recent_wetness(payload, now))
 
 def fetch_weather(now):
-    query = urlencode({"latitude":LATITUDE,"longitude":LONGITUDE,
-                       "current":"temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,dew_point_2m",
-                       "wind_speed_unit":"kmh",
-                       "timezone":"GMT","temperature_unit":"celsius"})
-    try:
-        with urlopen(Request(URL+query,headers={"User-Agent":"LofiSeasons/4.0"}),timeout=10) as response:
-            weather = parse_weather(json.loads(response.read(65536)),now)
-        print(f"Weather: {weather.label}; {weather.temperature:.1f} C; model {weather.time.isoformat()}")
-        print(wind_label(weather))
-        return weather
-    except (OSError, URLError, ValueError, KeyError, TypeError, OverflowError) as exc:
-        print(f"Weather unavailable: {type(exc).__name__}")
+    base = {"latitude":LATITUDE,"longitude":LONGITUDE,
+            "current":"temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,relative_humidity_2m,dew_point_2m",
+            "wind_speed_unit":"kmh","timezone":"GMT","temperature_unit":"celsius"}
+    rich = dict(base, current=base["current"]+",apparent_temperature,precipitation,surface_pressure,visibility,shortwave_radiation,uv_index,soil_moisture_0_to_1cm",
+                hourly="precipitation",past_days=1,forecast_days=1)
+    for query in (rich,base):
+        try:
+            with urlopen(Request(URL+urlencode(query),headers={"User-Agent":"LofiSeasons/5.0"}),timeout=10) as response:
+                weather = parse_weather(json.loads(response.read(65536)),now)
+            print(f"Weather: {weather.label}; {weather.temperature:.1f} C; model {weather.time.isoformat()}")
+            print(wind_label(weather))
+            return weather
+        except (OSError, URLError, ValueError, KeyError, TypeError, OverflowError) as exc:
+            print(f"Weather unavailable: {type(exc).__name__}")
+    return None
+
+def enrich_air(weather, now):
+    """Optional CAMS aerosol optical depth, independent of the weather fallback."""
+    if weather is None:
         return None
+    query=urlencode({"latitude":LATITUDE,"longitude":LONGITUDE,
+                     "current":"aerosol_optical_depth","timezone":"GMT"})
+    try:
+        url="https://air-quality-api.open-meteo.com/v1/air-quality?"+query
+        with urlopen(Request(url,headers={"User-Agent":"LofiSeasons/5.0"}),timeout=4) as response:
+            c=json.loads(response.read(65536))["current"]
+        t=datetime.fromisoformat(c["time"])
+        t=t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
+        if not -900 <= (now.astimezone(timezone.utc)-t).total_seconds() <= 7200:
+            return weather
+        return replace(weather,aerosol=optional_number(c.get("aerosol_optical_depth"),5))
+    except (OSError, URLError, ValueError, KeyError, TypeError, OverflowError):
+        return weather
 
 def moon_phase(now):
     date = ephem.Date(now.astimezone(timezone.utc))
@@ -134,6 +194,8 @@ def weather_overlay(weather):
     parts = []
     if code in RAIN:
         count = 52 if code in {65,82,95,96,99} else 32 if code not in {51,53,55,56,57} else 16
+        if weather.precipitation is not None:
+            count = max(8,min(84,round(12+32*math.sqrt(weather.precipitation))))
         parts.append('<g id="weather-rain" stroke="#C7E0F2" stroke-width="1.15" stroke-linecap="round" opacity=".65">' + ''.join(
             f'<g transform="translate({(i*67)%330-5} {(i*43)%225-25})"><path class="weather-rain" d="M0 0l{rain_slant(weather):.2f} 13" style="animation-delay:-{(i%17)*.071:.3f}s"/></g>'
             for i in range(count)) + '</g>')
