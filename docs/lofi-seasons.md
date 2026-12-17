@@ -299,3 +299,12 @@ Indoor event positions, thermal props and solar shadow anchors are adjusted to
 the new tabletop. The existing generators, date rules, probabilities and
 monitor scenes remain unchanged. The feature branch has its own push-triggered
 validation and generated previews; scheduled production stays on main.
+
+### Seasonal interior variants
+
+All four V2 themes share the same desktop geometry and dynamic token contract.
+The potted plant is a pink blossom in spring, a sunflower in summer, copper
+foliage in autumn and a miniature evergreen in winter. A small supported
+seasonal ornament remains on the shelf. Indoor hanging plants keep natural
+muted green hues even in autumn and winter. Snow remains weather-driven;
+seasonal objects are decorative and do not override real weather data.
