@@ -12,7 +12,7 @@ from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
-from developer_activity import plant_growth, monitor_art, developer_card
+from workstation import workstation, CSS as WORKSTATION_CSS
 from easter_eggs import egg_art, foreground_egg_art, CSS as EGG_CSS
 from room_environment import thermal_mode, appliance_art, drink_art, glass_art, shadow_art, CSS as ROOM_CSS
 from lunar_conditions import lunar_sky, moon_window_position, lunar_position_label, lunar_events_label
@@ -143,12 +143,6 @@ def programmer_art(accent):
         '<g id="holiday-programmer"><g font-family="monospace" font-size="10">'
         + digits + '</g>'
         '<text x="286" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#FFF0D6">Happy Programmer&apos;s Day!</text>'
-        '<g transform="translate(56 175)"><rect width="174" height="44" rx="2" fill="#131E26"/>'
-        '<g font-family="monospace" font-size="8.5" fill="#DDE9D8">'
-        f'<text x="8" y="12" fill="{accent}">// day 256</text>'
-        '<text x="8" y="24">const passion = true;</text>'
-        '<text x="8" y="36">build(something);</text></g>'
-        f'<rect x="112" y="28" width="4" height="9" rx="1" fill="{accent}" class="cursor"/></g>'
         '<g transform="translate(505 213)"><rect x="-24" y="-16" width="48" height="36" rx="5" fill="#18282E" stroke="#D6D9C4"/>'
         f'<text y="8" text-anchor="middle" font-family="monospace" font-size="18" font-weight="bold" fill="{accent}">256</text>'
         '<path d="M-18 22H18" stroke="#BCA98D" stroke-width="2" stroke-linecap="round"/></g></g>'
@@ -190,7 +184,7 @@ def holiday_art(kind, accent):
         return new_year_art()
     return ""
 
-def header_values(season, now, weather=None, developer=None):
+def header_values(season, now, weather=None):
     local = now.astimezone(ZONE)
     period = period_for(local)
     p = PALETTES[season]
@@ -240,8 +234,8 @@ def header_values(season, now, weather=None, developer=None):
         "winter": '<path d="M96 0V16M89 4L103 12M103 4L89 12" stroke="#BCD9E8" stroke-width="1.6"/>',
     }[season]
     return {
-        "DEV_PLANT_SCALE":f"{plant_growth(developer):.3f}",
-        "DEV_MONITOR":monitor_art(developer,p) if holiday_for(local)!="programmer" else "",
+        "WORKSTATION":workstation(p,holiday_for(local)=="programmer"),
+        "WORKSTATION_CSS":WORKSTATION_CSS,
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
         "WIND_CSS":wind_css(weather),
         "EGG_CSS":EGG_CSS, "INDOOR_EGGS":indoor_eggs,
@@ -280,23 +274,22 @@ def render_template(template, values):
     ET.fromstring(out)
     return out
 
-def render_studio(season, now, root=ROOT, weather=None, developer=None):
+def render_studio(season, now, root=ROOT, weather=None):
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("An offset-aware datetime is required")
     source = root / "templates" / "studio"
     return {
-        "header-living.svg":render_template((source / f"{season}.svg.template").read_text(encoding="utf-8"), header_values(season, now, weather, developer)),
-        "developer-living.svg":developer_card(PALETTES[season],now,developer),
+        "header-living.svg":render_template((source / f"{season}.svg.template").read_text(encoding="utf-8"), header_values(season, now, weather)),
         "calendar-living.svg":render_template((source / f"{season}-calendar.svg.template").read_text(encoding="utf-8"), calendar_values(season, now)),
     }
 
-def update_studio(now, selected, root=ROOT, weather=None, developer=None):
+def update_studio(now, selected, root=ROOT, weather=None):
     # All four previews stay synchronized, while the README selects one season.
     if selected not in PALETTES:
         raise ValueError("Unknown season")
     pending = []
     for season in PALETTES:
-        for name, new in render_studio(season, now, root, weather, developer).items():
+        for name, new in render_studio(season, now, root, weather).items():
             path = root / "assets" / "seasons" / season / name
             if not path.exists() or path.read_text(encoding="utf-8") != new:
                 pending.append((path,new))

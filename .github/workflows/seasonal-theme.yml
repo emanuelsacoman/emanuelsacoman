@@ -68,7 +68,6 @@ jobs:
       - name: Validate generated snakes and render the living studio and daily message
         env:
           SELECTED_SEASON: ${{ inputs.season || 'auto' }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
@@ -84,7 +83,7 @@ jobs:
       - name: Commit only changed generated files to the triggering branch
         shell: bash
         run: |
-          git add -- README.md assets/developer-snapshot.json assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic,header-living,calendar-living,developer-living}.svg
+          git add -- README.md assets/seasons/{spring,summer,autumn,winter}/{snake,footer-dynamic,header-living,calendar-living}.svg
           if git diff --cached --quiet; then
             echo "No changes needed."
             exit 0

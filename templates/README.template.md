@@ -62,10 +62,6 @@
   <img src="./assets/seasons/{{SEASON}}/snake.svg" width="100%" alt="{{LABEL}} contribution snake animation" />
 </div>
 
-<div align="center">
-  <img src="./assets/seasons/{{SEASON}}/developer-living.svg" width="100%" alt="Living Developer — public commits, achievements, languages and project anniversaries" />
-</div>
-
 <h3 align="left"><img src="./assets/seasons/{{SEASON}}/section-listening.svg" width="100%" alt="🎧 Listening to Spotify" /></h3>
 
 <div align="center">

@@ -253,3 +253,15 @@ continue unchanged. The diagnostic calendar asset is still generated for
 internal validation and can be restored later. The Living Developer card,
 physical desk calendar and analog clock remain visible. The README references
 21 seasonal assets again.
+
+## EvS Studio workstation
+
+The Living Developer panel and its public GitHub API synchronization were
+removed from the active profile. Historical code/assets are available in Git
+history. The desk plant is decorative again. The workstation is shared by
+all four seasonal themes: a larger thin-bezel monitor, editor tabs, file tree,
+syntax-colored sample code, two alternating editor scenes, blinking cursor,
+keyboard lighting and mouse. Programmer's Day retains a dedicated editor
+scene without the previous overlay. The code is decorative, not executed.
+Reduced-motion users see a stable editor. The Lofi Radio link and original
+activity widgets remain. The README now references 20 seasonal assets.

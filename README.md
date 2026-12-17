@@ -62,10 +62,6 @@
   <img src="./assets/seasons/spring/snake.svg" width="100%" alt="Spring contribution snake animation" />
 </div>
 
-<div align="center">
-  <img src="./assets/seasons/spring/developer-living.svg" width="100%" alt="Living Developer — public commits, achievements, languages and project anniversaries" />
-</div>
-
 <h3 align="left"><img src="./assets/seasons/spring/section-listening.svg" width="100%" alt="🎧 Listening to Spotify" /></h3>
 
 <div align="center">
