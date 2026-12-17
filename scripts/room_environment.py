@@ -75,10 +75,14 @@ def glass_art(weather, state):
         return ""
     # Separate plane on the glass, above landscape but below muntins.
     drops = []
-    for i in range(8+int(strength*32)):
-        x=8+(i*73)%304
-        y=7+(i*37)%165
-        drops.append(f'<g transform="translate({x} {y})"><g class="glass-drop" style="animation-delay:-{i*.37:.2f}s"><path d="M0-3Q-3 1 0 3Q3 1 0-3Z" fill="#D8EDF1" stroke="#F2F6FA" stroke-width=".35"/></g></g>')
+    count=8+int(strength*32)
+    for phase in range(4):
+        layer=[]
+        for i in range(phase,count,4):
+            x=8+(i*73)%304
+            y=7+(i*37)%165
+            layer.append(f'<path transform="translate({x} {y})" d="M0-3Q-3 1 0 3Q3 1 0-3Z" fill="#D8EDF1" stroke="#F2F6FA" stroke-width=".35"/>')
+        drops.append(f'<g class="glass-drop" style="animation-delay:-{phase*2.25:.2f}s">{"".join(layer)}</g>')
     return (f'<g id="glass-condensation" clip-path="url(#outside)"><rect width="320" height="190" fill="#D8E7E9" opacity="{.04+.22*strength:.3f}"/>'
             f'<g opacity="{.25+.55*strength:.3f}">{"".join(drops)}</g></g>')
 
