@@ -27,12 +27,20 @@ class CozyLayoutTest(unittest.TestCase):
                     ids={el.get("id"):el for el in elements if el.get("id")}
                     for name in ("cozy-desk-surface","cozy-desk-mat","cozy-lamp-pool","cozy-lamp-beam","workstation","workstation-keyboard","desk-plant","glass-condensation","weather-rain","solar-shadows"):
                         self.assertIn(name,ids)
-                    self.assertEqual(root.get("viewBox"),"0 0 900 270")
+                    self.assertEqual(root.get("viewBox"),"0 0 900 300")
                     pot=ids["cozy-flower-pot"]
-                    self.assertEqual(pot.get("transform"),"translate(449 220)")
-                    self.assertTrue(any(el.get("d")=="M-15-2H15L11 15H-11Z" for el in pot))
-                    # Pot bottom is y=235, just above the desk front at y=238.
-                    self.assertLess(220+15,238)
+                    self.assertEqual(pot.get("transform"),"translate(480 239)")
+                    self.assertTrue(any(el.get("d")=="M-18-3H18L14 21H-14Z" for el in pot))
+                    # Pot bottom is on the tabletop, before the front lip.
+                    self.assertEqual(239+21,260)
+                    self.assertLess(260,284)
+                    window=ids["studio-window"]
+                    self.assertEqual(window.get("viewBox"),"0 0 320 190")
+                    self.assertEqual(window.get("height"),"216")
+                    self.assertEqual(ids["workstation"].get("transform"),"translate(35 146) scale(1.2 1.38)")
+                    self.assertIn("studio-shelf",ids)
+                    self.assertIn("studio-lamp",ids)
+                    self.assertEqual("room-fan" in ids,temp>=28)
                     self.assertLess(elements.index(ids["cozy-desk-mat"]),elements.index(ids["workstation"]))
                     self.assertLess(elements.index(ids["cozy-lamp-pool"]),elements.index(ids["workstation"]))
                     self.assertEqual("room-fan" in ids,temp>=28)

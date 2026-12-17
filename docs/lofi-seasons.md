@@ -288,3 +288,14 @@ The desk gains a subtle layered finish and stitched mat, the lamp uses a
 soft gradient rather than solid light, the clock has a small wall shadow,
 and the calendar and plant have grounded bases. Changes are visual only;
 weather, astronomy, events, monitor content and schedules are unchanged.
+
+## Lofi Studio V2 (experimental)
+
+The viewport is 900 × 300. A wood tabletop, extended shelf, larger workstation,
+articulated lamp, larger window, supported calendar and flower pot follow the
+approved vector concept. The window retains its internal 320 × 190 coordinate
+space and scales to 320 × 216, preserving all weather and astronomical layers.
+Indoor event positions, thermal props and solar shadow anchors are adjusted to
+the new tabletop. The existing generators, date rules, probabilities and
+monitor scenes remain unchanged. The feature branch has its own push-triggered
+validation and generated previews; scheduled production stays on main.

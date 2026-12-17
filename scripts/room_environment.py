@@ -21,14 +21,14 @@ def thermal_mode(weather):
 
 def appliance_art(mode):
     if mode == "hot":
-        return ('<g id="room-fan" transform="translate(252 211)">'
+        return ('<g id="room-fan" transform="translate(300 235)">'
                 '<path d="M0 15V24M-11 25H11" stroke="#C1CDD1" stroke-width="3" stroke-linecap="round"/>'
                 '<circle r="15" fill="#263C46" stroke="#D0DDE0" stroke-width="1.5"/>'
                 '<g class="room-fan-blades" fill="#A6C9D3">' +
                 ''.join(f'<path d="M0 0Q-12-13 1-12Q8-9 0 0Z" transform="rotate({a})"/>' for a in (0,120,240))+
                 '</g><circle r="3" fill="#E7EEE8"/><circle r="11" fill="none" stroke="#D0DDE0" stroke-width=".5" opacity=".7"/></g>')
     if mode == "cold":
-        return ('<g id="room-heater" transform="translate(252 216)">'
+        return ('<g id="room-heater" transform="translate(300 240)">'
                 '<ellipse cy="21" rx="17" ry="3" fill="#18262D" opacity=".4"/>'
                 '<rect x="-14" y="-17" width="28" height="35" rx="4" fill="#303D43" stroke="#C1B5A2"/>'
                 '<rect x="-10" y="-13" width="20" height="25" rx="2" fill="#29292C"/>'
@@ -38,14 +38,14 @@ def appliance_art(mode):
 
 def drink_art(mode):
     if mode == "hot":
-        return ('<g id="room-iced-drink" transform="translate(696 211)">'
+        return ('<g id="room-iced-drink" transform="translate(696 235)">'
                 '<ellipse cy="24" rx="23" ry="4" fill="#192C33" opacity=".4"/>'
                 '<path d="M-14-13H14L10 23Q0 27-10 23Z" fill="#C5E5E8" stroke="#F2F6FA" stroke-width="1.2"/>'
                 '<path d="M-11-3H11L8 21H-8Z" fill="#75B5C7"/>'
                 '<g fill="#E5F6F7" opacity=".85"><rect x="-8" y="-6" width="8" height="8" rx="1" transform="rotate(15)"/><rect x="2" y="0" width="7" height="7" rx="1"/></g>'
                 '<path d="M3 4L10-25" stroke="#F4CE71" stroke-width="2.5"/><ellipse cy="-13" rx="14" ry="3" fill="none" stroke="#F2F6FA"/></g>')
     if mode == "cold":
-        return ('<g id="room-hot-coffee" transform="translate(696 218)">'
+        return ('<g id="room-hot-coffee" transform="translate(696 242)">'
                 '<ellipse cy="17" rx="30" ry="5" fill="#192C33" opacity=".4"/>'
                 '<path d="M-20-7H20L17 15Q0 23-17 15Z" fill="#F4E3CD" stroke="#A98755"/>'
                 '<path d="M20-4Q40-5 30 10L18 12" fill="none" stroke="#F4E3CD" stroke-width="5"/>'
@@ -102,8 +102,8 @@ def shadow_art(now, weather):
         return ""
     # Compress depth to fit the narrow desk plane, behind the objects.
     paths=[]
-    for x,width in ((145,65),(285,17),(390,22),(449,13),(696,20),(812,30)):
+    for x,width in ((158,78),(334,22),(413,22),(480,16),(696,20),(812,30)):
         end=x+dx
         depth=min(7,2+length*.075)
-        paths.append(f'<path d="M{x-width} 237L{x+width} 237L{end+width*.55:.2f} {237+depth:.2f}L{end-width*.55:.2f} {237+depth:.2f}Z"/>')
+        paths.append(f'<path d="M{x-width} 260L{x+width} 260L{end+width*.55:.2f} {260+depth:.2f}L{end-width*.55:.2f} {260+depth:.2f}Z"/>')
     return f'<g id="solar-shadows" fill="#101820" opacity="{opacity:.3f}">{"".join(paths)}</g>'

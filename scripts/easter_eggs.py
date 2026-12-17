@@ -40,7 +40,7 @@ def eligible_eggs(now, state, weather):
 
 def butterfly_art(accent):
     return (
-        '<g id="easter-butterfly" transform="translate(270 129)"><g class="egg-butterfly-flight">'
+        '<g id="easter-butterfly" transform="translate(274 140)"><g class="egg-butterfly-flight">'
         f'<g class="egg-butterfly-wing" fill="#{accent.lstrip(chr(35))}" stroke="#FFF4E6" stroke-width=".6">'
         '<path d="M0 0Q-15-17-17-6Q-18 4-7 3Q-12 11-4 10L0 2Z"/>'
         '<path d="M0 0Q15-17 17-6Q18 4 7 3Q12 11 4 10L0 2Z"/></g>'
@@ -50,7 +50,7 @@ def butterfly_art(accent):
 
 def robot_art(accent):
     return (
-        '<g id="easter-robot" transform="translate(606 234)">'
+        '<g id="easter-robot" transform="translate(552 260)">'
         '<ellipse rx="20" ry="3" fill="#18262D" opacity=".45"/>'
         '<path d="M-10-4V-1M10-4V-1" stroke="#9BA7AC" stroke-width="5" stroke-linecap="round"/>'
         '<rect x="-12" y="-23" width="24" height="20" rx="4" fill="#84969E" stroke="#D7DDE1"/>'
@@ -126,12 +126,12 @@ def dragon_art():
             '<path d="M-18 5Q-28 12-35 5" fill="none" stroke="#41515C" stroke-width="2"/></g></g>')
 
 def ladybug_art():
-    return ('<g id="easter-ladybug" transform="translate(751 235)"><ellipse rx="5" ry="3.8" fill="#C95E59" stroke="#392C30" stroke-width=".6"/>'
+    return ('<g id="easter-ladybug" transform="translate(751 260)"><ellipse rx="5" ry="3.8" fill="#C95E59" stroke="#392C30" stroke-width=".6"/>'
             '<circle cx="5" r="2" fill="#392C30"/><path d="M-4 0H4" stroke="#392C30" stroke-width=".7"/>'
             '<g fill="#392C30"><circle cx="-2" cy="-1.7" r="1"/><circle cx="1" cy="1.7" r="1"/></g></g>')
 
 def ghost_art():
-    return ('<g id="easter-ghost" transform="translate(511 163)"><g class="egg-ghost" opacity=".7">'
+    return ('<g id="easter-ghost" transform="translate(514 153)"><g class="egg-ghost" opacity=".7">'
             '<path d="M-13 8V-4Q-13-18 0-18Q13-18 13-4V8Q7 14 3 8Q0 14-4 8Q-8 14-13 8Z" fill="#DFE6EF"/>'
             '<g fill="#465360"><circle cx="-4" cy="-5" r="2"/><circle cx="4" cy="-5" r="2"/><path d="M-3 2Q0 5 3 2" stroke="#465360" fill="none"/></g></g></g>')
 

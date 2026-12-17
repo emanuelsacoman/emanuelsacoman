@@ -136,7 +136,7 @@ def workstation(palette, now, holiday="none"):
     fg="#"+palette["text"]
     frame="#"+palette["bg1"]
     edge="#"+palette["border"]
-    bits=['<g id="workstation" transform="translate(31 155)">',
+    bits=['<g id="workstation" transform="translate(35 146) scale(1.2 1.38)">',
           '<ellipse cx="104" cy="82" rx="105" ry="4" fill="#101820" opacity=".4"/>',
           f'<rect width="205" height="71" rx="5" fill="{frame}" stroke="{edge}" stroke-width="1.4"/>',
           '<rect x="4" y="4" width="197" height="62" rx="2" fill="#111B25"/>',

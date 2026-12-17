@@ -68,7 +68,7 @@ def birthday_art(accent):
         for i, (x, y, color) in enumerate(((179,34,accent),(405,31,"#F4D5A1"),(420,16,accent),(166,10,"#F4D5A1")))
     )
     cake = (
-        '<g transform="translate(503 223)">'
+        '<g transform="translate(610 247)">'
         '<ellipse cy="13" rx="27" ry="4" fill="#15231F" opacity=".35"/>'
         '<rect x="-25" y="8" width="50" height="4" rx="2" fill="#F4D5A1"/>'
         '<rect x="-19" y="-10" width="38" height="18" rx="4" fill="#B98067"/>'
@@ -94,7 +94,7 @@ def christmas_art():
         '<g id="holiday-christmas"><path d="M185 14Q285 42 385 14" stroke="#90A88A" stroke-width="2" fill="none"/>'
         + lights
         + '<text x="285" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#F8D88C">Merry Christmas!</text>'
-        + '<g transform="translate(504 234)"><ellipse rx="26" ry="3" fill="#142B27" opacity=".4"/>'
+        + '<g transform="translate(610 260)"><ellipse rx="26" ry="3" fill="#142B27" opacity=".4"/>'
         '<rect x="-4" y="-11" width="8" height="11" fill="#9F7155"/>'
         '<path d="M0-58L-12-39H-7L-19-22H-12L-24-7H24L12-22H19L7-39H12Z" fill="#386C50" stroke="#83A67C" stroke-width=".7"/>'
         '<path d="M-12-36Q0-25 14-22M-17-20Q0-7 20-9" stroke="#E7BE7D" stroke-width="1.1" fill="none"/>'
@@ -114,7 +114,7 @@ def new_year_art():
         '<g id="holiday-new-year">' + sparkles
         + '<path d="M207 28H365" stroke="#F8D88C" stroke-opacity=".6"/>'
         '<text x="286" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#F8D88C">New beginnings</text>'
-        '<g transform="translate(505 234)"><ellipse rx="23" ry="3" fill="#142B27" opacity=".4"/>'
+        '<g transform="translate(610 260)"><ellipse rx="23" ry="3" fill="#142B27" opacity=".4"/>'
         '<rect x="-17" y="-17" width="34" height="17" rx="3" fill="#E8D8B7" stroke="#F8D88C"/>'
         '<path d="M0-17V0M-17-9H17" stroke="#B38A4A" stroke-width="1.8"/>'
         '<path d="M0-17Q-15-30-12-19Q-7-15 0-17Q15-30 12-19Q7-15 0-17Z" fill="#F8D88C"/>'
@@ -143,7 +143,7 @@ def programmer_art(accent):
         '<g id="holiday-programmer"><g font-family="monospace" font-size="10">'
         + digits + '</g>'
         '<text x="286" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#FFF0D6">Happy Programmer&apos;s Day!</text>'
-        '<g transform="translate(505 213)"><rect x="-24" y="-16" width="48" height="36" rx="5" fill="#18282E" stroke="#D6D9C4"/>'
+        '<g transform="translate(610 238)"><rect x="-24" y="-16" width="48" height="36" rx="5" fill="#18282E" stroke="#D6D9C4"/>'
         f'<text y="8" text-anchor="middle" font-family="monospace" font-size="18" font-weight="bold" fill="{accent}">256</text>'
         '<path d="M-18 22H18" stroke="#BCA98D" stroke-width="2" stroke-linecap="round"/></g></g>'
     )
@@ -152,14 +152,14 @@ def coffee_art(accent):
     accent = "#" + accent
     beans = ''.join(
         f'<g transform="translate({x} {y}) rotate({angle})"><ellipse rx="4.2" ry="6" fill="#A16A46" stroke="#E5B98A" stroke-width=".6"/><path d="M0-5Q-2-1 0 1T0 5" stroke="#503025" fill="none" stroke-width="1.2"/></g>'
-        for x,y,angle in ((478,229,-42),(486,234,25),(523,231,55),(532,234,-20))
+        for x,y,angle in ((583,255,-42),(591,260,25),(628,257,55),(637,260,-20))
     )
     return (
         '<g id="holiday-coffee"><path d="M190 29H382" stroke="#D7A26A" stroke-opacity=".65"/>'
         '<g transform="translate(274 17)"><ellipse rx="5" ry="8" fill="#A16A46" transform="rotate(28)"/><path d="M-2-6Q-4 0 2 6" stroke="#503025" fill="none" stroke-width="1.2"/></g>'
         '<g transform="translate(293 17)"><ellipse rx="5" ry="8" fill="#C18A5D" transform="rotate(-28)"/><path d="M2-6Q4 0-2 6" stroke="#503025" fill="none" stroke-width="1.2"/></g>'
         '<text x="286" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#F4D5A1">International Coffee Day</text>'
-        '<g transform="translate(505 221)"><ellipse cy="13" rx="22" ry="3" fill="#E7C49A"/>'
+        '<g transform="translate(610 247)"><ellipse cy="13" rx="22" ry="3" fill="#E7C49A"/>'
         '<rect x="-15" y="-12" width="30" height="23" rx="5" fill="#C89160" stroke="#F4D5A1"/>'
         '<path d="M15-7Q29-8 24 3L15 5" stroke="#E7C49A" stroke-width="3" fill="none"/>'
         '<ellipse cy="-12" rx="15" ry="4" fill="#E7C49A"/><ellipse cy="-12" rx="12" ry="2.8" fill="#503025"/>'
@@ -177,7 +177,7 @@ def holiday_art(kind, accent):
     if kind == "birthday":
         return birthday_art(accent)
     if kind == "halloween":
-        return '<g id="holiday-halloween" transform="translate(237 25)"><ellipse cx="14" cy="10" rx="14" ry="9" fill="#E68C48"/><ellipse cx="14" cy="10" rx="8" ry="9" fill="none" stroke="#B85B32"/><path d="M14 1V-3" stroke="#83A67C" stroke-width="3"/><path d="M6 7l3-3 3 3M16 7l3-3 3 3M9 13q5 4 10 0" fill="#38241F"/></g>'
+        return '<g id="holiday-halloween" transform="translate(237 30)"><ellipse cx="14" cy="10" rx="14" ry="9" fill="#E68C48"/><ellipse cx="14" cy="10" rx="8" ry="9" fill="none" stroke="#B85B32"/><path d="M14 1V-3" stroke="#83A67C" stroke-width="3"/><path d="M6 7l3-3 3 3M16 7l3-3 3 3M9 13q5 4 10 0" fill="#38241F"/></g>'
     if kind == "christmas":
         return christmas_art()
     if kind == "new-year":
