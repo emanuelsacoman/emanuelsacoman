@@ -28,6 +28,11 @@ class CozyLayoutTest(unittest.TestCase):
                     for name in ("cozy-desk-surface","cozy-desk-mat","cozy-lamp-pool","cozy-lamp-beam","workstation","workstation-keyboard","desk-plant","glass-condensation","weather-rain","solar-shadows"):
                         self.assertIn(name,ids)
                     self.assertEqual(root.get("viewBox"),"0 0 900 270")
+                    pot=ids["cozy-flower-pot"]
+                    self.assertEqual(pot.get("transform"),"translate(449 220)")
+                    self.assertTrue(any(el.get("d")=="M-15-2H15L11 15H-11Z" for el in pot))
+                    # Pot bottom is y=235, just above the desk front at y=238.
+                    self.assertLess(220+15,238)
                     self.assertLess(elements.index(ids["cozy-desk-mat"]),elements.index(ids["workstation"]))
                     self.assertLess(elements.index(ids["cozy-lamp-pool"]),elements.index(ids["workstation"]))
                     self.assertEqual("room-fan" in ids,temp>=28)
