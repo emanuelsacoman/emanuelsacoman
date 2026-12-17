@@ -19,8 +19,8 @@ def render(season: str, root: Path = ROOT) -> str:
     if "{{" in content or "}}" in content:
         raise ValueError("Unresolved template token")
     assets = ASSET.findall(content)
-    if len(assets) != 21 or len(set(assets)) != 21:
-        raise ValueError("Expected 21 distinct seasonal assets")
+    if len(assets) != 20 or len(set(assets)) != 20:
+        raise ValueError("Expected 20 distinct seasonal assets")
     for asset in assets:
         if not asset.startswith(f"assets/seasons/{season}/") or ".." in Path(asset).parts:
             raise ValueError("Unexpected seasonal asset path")

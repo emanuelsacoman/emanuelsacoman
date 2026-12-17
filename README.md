@@ -62,15 +62,6 @@
   <img src="./assets/seasons/spring/snake.svg" width="100%" alt="Spring contribution snake animation" />
 </div>
 
-<details>
-<summary>Sky Observatory — Araguari, Brazil</summary>
-
-<div align="center">
-  <img src="./assets/seasons/spring/observatory.svg" width="100%" alt="Calculated solar and lunar positions, selected meteor seasons and local weather model snapshot" />
-</div>
-
-</details>
-
 <h3 align="left"><img src="./assets/seasons/spring/section-listening.svg" width="100%" alt="🎧 Listening to Spotify" /></h3>
 
 <div align="center">

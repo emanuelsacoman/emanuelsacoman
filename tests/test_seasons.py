@@ -39,6 +39,8 @@ class SeasonsTest(unittest.TestCase):
                 output = render(season)
                 self.assertIn(f"assets/seasons/{season}/header-living.svg", output)
                 self.assertNotIn("calendar-living.svg", output)
+                self.assertNotIn("observatory.svg", output)
+                self.assertNotIn("Sky Observatory", output)
                 self.assertNotIn("developer-living.svg", output)
                 self.assertNotIn("section-projects.svg", output)
                 self.assertNotIn("project-lofi-radio.svg", output)
