@@ -11,7 +11,6 @@ on:
       - feature/lofi-studio-v2
       - feature/lofi-environment-v3
       - fix/environment-v3-audit
-      - fix/lofi-performance
       - main
     paths:
       - '.github/workflows/seasonal-theme.yml'
@@ -43,7 +42,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.ref == 'refs/heads/feature/lofi-seasons' || github.ref == 'refs/heads/feature/lofi-studio-v2' || github.ref == 'refs/heads/feature/lofi-environment-v3' || github.ref == 'refs/heads/fix/environment-v3-audit' || github.ref == 'refs/heads/fix/lofi-performance' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/feature/lofi-seasons' || github.ref == 'refs/heads/feature/lofi-studio-v2' || github.ref == 'refs/heads/feature/lofi-environment-v3' || github.ref == 'refs/heads/fix/environment-v3-audit' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -84,9 +83,6 @@ jobs:
           python scripts/update_theme.py --season "$SELECTED_SEASON"
           python -m unittest discover -s tests -v
           python scripts/audit_assets.py
-      - name: Browser smoke test for adaptive SVGs
-        if: github.event_name != 'schedule'
-        run: python scripts/browser_performance_smoke.py
       - name: Commit only changed generated files to the triggering branch
         shell: bash
         run: |

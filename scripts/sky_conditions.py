@@ -202,23 +202,17 @@ def weather_overlay(weather):
         count = 52 if code in {65,82,95,96,99} else 32 if code not in {51,53,55,56,57} else 16
         if weather.precipitation is not None:
             count = max(8,min(84,round(12+32*math.sqrt(weather.precipitation))))
-        # Preserve particle density and slant, but animate four phase layers rather than every drop.
-        layers=[]
-        for phase in range(4):
-            drops=''.join(f'<path class="weather-rain" transform="translate({(i*67)%330-5} {(i*43)%225-25})" d="M0 0l{rain_slant(weather):.2f} 13"/>' for i in range(phase,count,4))
-            layers.append(f'<g class="weather-rain-layer" style="animation-delay:-{phase*.3:.2f}s">{drops}</g>')
-        parts.append('<g id="weather-rain" stroke="#C7E0F2" stroke-width="1.15" stroke-linecap="round" opacity=".65">' + ''.join(layers) + '</g>')
+        parts.append('<g id="weather-rain" stroke="#C7E0F2" stroke-width="1.15" stroke-linecap="round" opacity=".65">' + ''.join(
+            f'<g transform="translate({(i*67)%330-5} {(i*43)%225-25})"><path class="weather-rain" d="M0 0l{rain_slant(weather):.2f} 13" style="animation-delay:-{(i%17)*.071:.3f}s"/></g>'
+            for i in range(count)) + '</g>')
     if code in STORM:
         parts.append('<g id="weather-storm"><path class="weather-flash" d="M198 20l-15 31 18-5-12 30 37-44-18 7 9-19Z" fill="#F9F0D7"/></g>')
     if code in FOG:
         parts.append('<g id="weather-fog" fill="#D7E2E6" opacity=".42">' + ''.join(
             f'<rect class="cloud" x="-30" y="{80+i*24}" width="380" height="23" rx="11" style="animation-delay:-{i*2}s"/>' for i in range(4)) + '</g>')
     if code in SNOW:
-        layers=[]
-        for phase in range(4):
-            flakes=''.join(f'<circle class="weather-snow" cx="{i*47%320}" cy="{i*31%210-20}" r="{1+(i%3)*.4:g}"/>' for i in range(phase,38,4))
-            layers.append(f'<g class="weather-snow-layer" style="animation-delay:-{phase*2}s">{flakes}</g>')
-        parts.append('<g id="weather-snow" fill="#F2F6FA">' + ''.join(layers) + '</g>')
+        parts.append('<g id="weather-snow" fill="#F2F6FA">' + ''.join(
+            f'<g transform="translate({i*47%320} {i*31%210-20})"><circle class="weather-snow" r="{1+(i%3)*.4:g}" style="animation-delay:-{i*.28:.2f}s"/></g>' for i in range(38)) + '</g>')
     return ''.join(parts)
 
 def sky_label(now, weather, phase):

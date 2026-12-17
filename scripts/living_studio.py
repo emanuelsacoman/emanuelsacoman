@@ -12,7 +12,6 @@ from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
-from performance import COMPACT_CSS
 from sky_observatory import night_sky_art, eclipse_art, eclipse_geometry, observatory_svg
 from environment_art import CSS as ENV_CSS, light_art, exterior_art, glass_reflection, barometer_art
 from workstation import workstation, CSS as WORKSTATION_CSS
@@ -243,7 +242,7 @@ def header_values(season, now, weather=None):
     }[season]
     return {
         "WORKSTATION":workstation(p,local,holiday_for(local)),
-        "WORKSTATION_CSS":WORKSTATION_CSS + COMPACT_CSS,
+        "WORKSTATION_CSS":WORKSTATION_CSS,
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
         "WIND_CSS":wind_css(weather),
         "EGG_CSS":EGG_CSS, "INDOOR_EGGS":indoor_eggs,

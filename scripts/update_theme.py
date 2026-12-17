@@ -6,8 +6,6 @@ from generate_readme import PALETTES, write_readme
 from footer_message import update_footers
 from living_studio import update_studio
 from sky_conditions import fetch_weather, enrich_air
-from performance import optimize_snakes
-from generate_readme import ROOT
 
 def main():
     parser = argparse.ArgumentParser()
@@ -20,10 +18,9 @@ def main():
     selected = detect_season(now) if args.season == "auto" else args.season
     weather = enrich_air(fetch_weather(now), now) if not args.at else None
     studio_changed = update_studio(now, selected, weather=weather)
-    snake_changed = optimize_snakes(ROOT)
     footer_changed = update_footers(now)
     changed = write_readme(selected)
-    print(f"Season: {selected}; README changed: {changed}; footers changed: {footer_changed}; studio files changed: {studio_changed}; optimized snakes: {snake_changed}")
+    print(f"Season: {selected}; README changed: {changed}; footers changed: {footer_changed}; studio files changed: {studio_changed}")
 
 if __name__ == "__main__":
     main()

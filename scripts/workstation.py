@@ -5,10 +5,10 @@ from sky_conditions import ZONE
 
 # Each scene lasts eight seconds; only one is visible at a time.
 CSS = """
-.ws-scene{opacity:0;visibility:hidden}
-.ws-first{opacity:1;visibility:visible}
+.ws-scene{opacity:0}
+.ws-first{opacity:1}
 .ws-cursor{animation:ws-blink 1.2s steps(1,end) infinite}
-.ws-key{opacity:.65;animation:ws-key 3.6s ease-in-out infinite}
+.ws-key{animation:ws-key 3.6s ease-in-out infinite}
 .ws-eq{transform-box:fill-box;transform-origin:bottom;animation:ws-eq .9s ease-in-out infinite alternate}
 .ws-pong-ball{animation:ws-pong 4s linear infinite}
 @keyframes ws-blink{50%{opacity:0}}
@@ -18,15 +18,14 @@ CSS = """
 """
 for i in range(10):
     start,end=i*10,(i+1)*10
-    first="opacity:1;visibility:visible" if i==0 else "opacity:0;visibility:hidden"
-    stops = ["0%{"+first+"}"]
+    stops = ["0%{opacity:"+("1" if i==0 else "0")+"}"]
     if i:
-        stops.append(f"{start}%{{opacity:1;visibility:visible}}")
+        stops.append(f"{start}%{{opacity:1}}")
     if end<100:
-        stops.append(f"{end}%{{opacity:0;visibility:hidden}}")
-    stops.append("100%{"+first+"}")
+        stops.append(f"{end}%{{opacity:0}}")
+    stops.append("100%{opacity:"+("1" if i==0 else "0")+"}")
     CSS+=f".ws-slot-{i}{{animation:ws-slot-{i} 80s steps(1,end) infinite}}@keyframes ws-slot-{i}{{{''.join(stops)}}}"
-CSS+="@media(prefers-reduced-motion:reduce){.ws-scene,.ws-key,.ws-cursor,.ws-eq,.ws-pong-ball{animation:none!important}.ws-scene{opacity:0;visibility:hidden}.ws-first{opacity:1;visibility:visible}}"
+CSS+="@media(prefers-reduced-motion:reduce){.ws-scene,.ws-key,.ws-cursor,.ws-eq,.ws-pong-ball{animation:none!important}.ws-scene{opacity:0}.ws-first{opacity:1}}"
 
 PROJECTS = {
     "deckfall": ("Deckfall", "deck.ts", "TypeScript", ('const card = draw();','card.rarity = "epic";','deck.add(card);','battle.start();')),
@@ -107,10 +106,7 @@ def scene_art(name,now,accent,fg):
         a,b=QUOTES[(day+(name=="quote-b"))%len(QUOTES)]
         return center_message(a,b,"a quiet moment",accent,fg)
     if name=="lofi-radio":
-        # Every bar shares the same baseline; four phase groups replace 22 animations.
-        bars="".join(f'<g class="ws-eq" style="animation-delay:-{phase*.19:.2f}s">' +
-                     "".join(f'<rect x="{80+i*5}" y="{49-(5+i*7%20)}" width="3" height="{5+i*7%20}" rx=".6" fill="{accent}"/>' for i in range(phase,22,4)) +
-                     '</g>' for phase in range(4))
+        bars="".join(f'<rect class="ws-eq" x="{80+i*5}" y="{49-(5+i*7%20)}" width="3" height="{5+i*7%20}" rx=".6" fill="{accent}" style="animation-delay:-{i*.13:.2f}s"/>' for i in range(22))
         return (f'<circle cx="38" cy="37" r="17" fill="#26343D" stroke="{accent}"/><circle cx="38" cy="37" r="12" fill="none" stroke="#536A73"/><circle cx="38" cy="37" r="5" fill="{accent}"/>'+
                 text(65,25,"Lofi Radio",fg,10)+text(65,34,"night coding session",accent,6.5)+bars+status("lofiradio.web.app","visual demo"))
     if name=="terminal":
@@ -156,9 +152,7 @@ def workstation(palette, now, holiday="none"):
     bits.extend([f'<circle cx="194" cy="68.5" r="1.2" fill="{accent}"/><path d="M103 72V77M87 78H119" stroke="{edge}" stroke-width="3" stroke-linecap="round"/>',
                  f'<path id="workstation-keyboard" d="M37 80H155L161 87H31Z" fill="#26343D" stroke="{edge}" stroke-width=".6"/>'])
     for row in range(2):
-        bits.append(f'<g class="ws-key" style="animation-delay:-{row*.45:.2f}s">')
         for col in range(15):
-            bits.append(f'<rect x="{38+col*7.6:.1f}" y="{81.3+row*2.8:.1f}" width="5.7" height="1.9" rx=".45" fill="{accent}"/>')
-        bits.append('</g>')
+            bits.append(f'<rect class="ws-key" x="{38+col*7.6:.1f}" y="{81.3+row*2.8:.1f}" width="5.7" height="1.9" rx=".45" fill="{accent}" style="animation-delay:-{(col+row)*.18:.2f}s"/>')
     bits.append(f'<g id="workstation-mouse" transform="translate(183 82)"><rect x="-5" y="-3" width="10" height="10" rx="4" fill="#26343D" stroke="{edge}" stroke-width=".6"/><path d="M0-2V1" stroke="{accent}" stroke-width="1.2" stroke-linecap="round"/></g></g>')
     return ''.join(bits)
