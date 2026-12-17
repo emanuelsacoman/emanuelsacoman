@@ -39,6 +39,11 @@ class CozyLayoutTest(unittest.TestCase):
                     self.assertEqual(window.get("height"),"216")
                     self.assertEqual(ids["workstation"].get("transform"),"translate(35 146) scale(1.2 1.38)")
                     self.assertIn("studio-shelf",ids)
+                    top=ids["top-shelf-plant"]
+                    self.assertEqual(top.get("transform"),"translate(427 41)")
+                    self.assertIn(top,list(ids["studio-shelf"].iter()))
+                    self.assertEqual({i for i in ids if i.startswith("seasonal-top-plant-")},{"seasonal-top-plant-"+season})
+                    self.assertIn(ids["seasonal-top-plant-"+season],list(top.iter()))
                     self.assertIn("seasonal-shelf-ornament",ids)
                     self.assertEqual({i for i in ids if i.startswith("seasonal-plant-")},{"seasonal-plant-"+season})
                     self.assertIn(ids["seasonal-plant-"+season],list(ids["desk-plant"].iter()))

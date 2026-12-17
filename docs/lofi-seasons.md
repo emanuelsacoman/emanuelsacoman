@@ -308,3 +308,11 @@ foliage in autumn and a miniature evergreen in winter. A small supported
 seasonal ornament remains on the shelf. Indoor hanging plants keep natural
 muted green hues even in autumn and winter. Snow remains weather-driven;
 seasonal objects are decorative and do not override real weather data.
+
+### Seasonal hanging shelf plant
+
+The shelf plant remains in its existing pot and location. Its leaves and
+silhouette vary by season: light green with small pink buds in spring, fuller
+green foliage in summer, olive and amber accents in autumn, and compact cool
+green foliage in winter. This is decorative only; no weather or time logic
+changes. Tests verify the seasonal group and its shelf placement.
