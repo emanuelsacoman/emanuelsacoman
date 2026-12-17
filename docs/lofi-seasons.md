@@ -279,3 +279,12 @@ visits. Festive dates override the loop with a dedicated message. Reduced
 motion freezes the first scene. Project code, terminal and player are artistic
 illustrations, not executable code, real logs or live music playback. All
 four themes use the same local selection and seasonal accents.
+
+## Cozy layout refinement
+
+All four studio templates retain the 900 × 270 viewport, window geometry,
+monitor scene engine, seasonal palettes and identical dynamic token sets.
+The desk gains a subtle layered finish and stitched mat, the lamp uses a
+soft gradient rather than solid light, the clock has a small wall shadow,
+and the calendar and plant have grounded bases. Changes are visual only;
+weather, astronomy, events, monitor content and schedules are unchanged.
