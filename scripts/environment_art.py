@@ -26,7 +26,7 @@ def light_art(now,weather):
     if strength<.08: return ""
     # Whole-sky east-west room projection, not an architectural ray trace.
     shift=math.sin(float(sun.az))*min(230,100/max(.35,math.tan(math.radians(alt))))
-    x=max(280,min(800,650-shift))
+    x=max(280,min(735,650-shift))
     dust=''.join(f'<circle class="v3-dust" cx="{x+18+i*29%140:.1f}" cy="{165+i*17%73}" r=".8" fill="#FFF0C5" style="animation-delay:-{i*.7:.1f}s"/>' for i in range(9))
     return (f'<g id="sunlight-volumetric" opacity="{strength*.21:.3f}"><path d="M555 32L865 32L{x+140:.1f} 246L{x:.1f} 246Z" fill="#FFE3AC"/><path d="M{x:.1f} 246L{x+140:.1f} 246L{x+165:.1f} 277L{x-20:.1f} 277Z" fill="#FFE3AC"/>{dust}</g>')
 

@@ -10,6 +10,7 @@ on:
       - feature/lofi-seasons
       - feature/lofi-studio-v2
       - feature/lofi-environment-v3
+      - fix/environment-v3-audit
       - main
     paths:
       - '.github/workflows/seasonal-theme.yml'
@@ -41,7 +42,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.ref == 'refs/heads/feature/lofi-seasons' || github.ref == 'refs/heads/feature/lofi-studio-v2' || github.ref == 'refs/heads/feature/lofi-environment-v3' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/feature/lofi-seasons' || github.ref == 'refs/heads/feature/lofi-studio-v2' || github.ref == 'refs/heads/feature/lofi-environment-v3' || github.ref == 'refs/heads/fix/environment-v3-audit' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

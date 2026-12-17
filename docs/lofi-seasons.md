@@ -326,3 +326,7 @@ changes. Tests verify the seasonal group and its shelf placement.
 - Birds and dew are illustrative, weather-gated; no real animal activity or audio. All effects bounded, reduced-motion CSS, no scripts, no secrets.
 
 Review additions: next four lunar phases, moonrise/moonset, a miniature surface-pressure gauge, simulated nocturnal crickets and warm/humid fireflies. Solar overlap regression fixture: 2023-10-14 19:47 UTC, Araguari partial eclipse (https://en.tutiempo.net/solar-eclipse/araguari/14-october-2023.html). Eclipse overlays are approximate, not predicted contact timings. UV remains informational rather than being incorrectly equated with visible light intensity.
+
+## Senior audit hardening
+
+The observatory uses a time-versus-altitude solar graph; the window remains a decorative east-west projection. Above-horizon planets are not guaranteed observable. Model precipitation is labeled with its interval when supplied, and CAMS timestamps are separate. The SVG gate rejects active elements, external references, CSS imports, entity declarations and dynamic assets over 256 KB. Optional model values are range checked, including malformed input and oversized integers. No new network calls during offline tests. Browser visual inspection remains a separate check from structural validation.

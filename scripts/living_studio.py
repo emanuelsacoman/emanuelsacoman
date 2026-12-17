@@ -218,7 +218,7 @@ def header_values(season, now, weather=None):
     outdoor = ""
     if state in ("Civil dusk","Night") and weather is not None and weather.temperature>=20 and weather.humidity is not None and weather.humidity>=65 and weather.code not in RAIN | FOG | SNOW:
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
-    elif season == "summer" and state == "Daylight" and (weather is None or weather.code not in RAIN | FOG | SNOW):
+    elif season == "summer" and state == "Daylight" and weather is not None and 16<=weather.temperature<=34 and weather.code not in RAIN | FOG | SNOW:
         outdoor = '<g class="cloud" fill="#F4CE71"><path d="M136 110q-8-10-9-1q0 6 9 2q9 4 9-2q-1-9-9 1Z"/><path d="M200 132q-6-8-7-1q0 5 7 2q7 3 7-2q-1-7-7 1Z"/></g>'
     if holiday_for(local) == "new-year" and state in ("Civil dusk", "Night"):
         outdoor += new_year_fireworks()

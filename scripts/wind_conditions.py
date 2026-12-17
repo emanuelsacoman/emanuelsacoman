@@ -5,7 +5,7 @@ import math
 COMPASS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
 def optional_number(value, maximum):
-    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= maximum:
+    if type(value) not in (int, float) or not 0 <= value <= maximum or not math.isfinite(value):
         return None
     return float(value)
 

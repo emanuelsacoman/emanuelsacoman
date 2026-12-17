@@ -5,21 +5,33 @@ import xml.etree.ElementTree as ET
 from generate_readme import ROOT, PALETTES, render
 
 def audit_svg(text):
+    if len(text.encode("utf-8")) > 256_000:
+        raise ValueError("Dynamic SVG exceeds size budget")
+    if re.search(r"<!DOCTYPE|<!ENTITY|<\?xml-stylesheet",text,re.I):
+        raise ValueError("External or entity declarations forbidden")
     root = ET.fromstring(text)
+    if root.tag != "{http://www.w3.org/2000/svg}svg":
+        raise ValueError("Expected SVG root")
     ids = [el.get("id") for el in root.iter() if el.get("id")]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate SVG IDs")
     if re.search(r"\{\{[A-Z0-9_]+\}\}|##[0-9a-fA-F]{3,8}",text):
         raise ValueError("Unresolved token or invalid color")
-    for ref in re.findall(r"url\(#([^)]+)\)",text):
-        if ref not in ids:
-            raise ValueError(f"Unresolved SVG reference {ref}")
+    for raw in re.findall(r"url\s*\(([^)]*)\)",text,re.I):
+        ref=raw.strip().strip("\"'")
+        if not ref.startswith("#") or ref[1:] not in ids:
+            raise ValueError(f"Unsafe or unresolved SVG reference {ref}")
+    if re.search(r"@import\b",text,re.I):
+        raise ValueError("External CSS import forbidden")
     for el in root.iter():
-        if el.tag.split("}")[-1] in ("script","foreignObject"):
+        if el.tag.split("}")[-1] in ("script","foreignObject","image","iframe","a","animate","set","animateTransform","animateMotion","mpath"):
             raise ValueError("Unsupported active SVG content")
         for attr in el.attrib:
-            if attr.lower().startswith("on"):
+            name=attr.split("}")[-1].lower()
+            if name.startswith("on"):
                 raise ValueError(f"Event handler {attr}")
+            if name in ("href","src") and (not el.attrib[attr].startswith("#") or el.attrib[attr][1:] not in ids):
+                raise ValueError(f"Unsafe SVG link {attr}")
     return root
 
 def audit_assets(root=ROOT):

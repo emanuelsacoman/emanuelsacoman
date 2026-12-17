@@ -22,6 +22,8 @@ def render(season: str, root: Path = ROOT) -> str:
     if len(assets) != 21 or len(set(assets)) != 21:
         raise ValueError("Expected 21 distinct seasonal assets")
     for asset in assets:
+        if not asset.startswith(f"assets/seasons/{season}/") or ".." in Path(asset).parts:
+            raise ValueError("Unexpected seasonal asset path")
         path = root / asset
         if not path.is_file():
             raise FileNotFoundError(path)

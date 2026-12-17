@@ -85,6 +85,7 @@ def night_sky_art(now,weather):
         art+='<g id="seasonal-meteors" stroke="#F2E8D2" stroke-width="1" stroke-linecap="round"><path class="v3-meteor" d="M62 20l19 8"/><path class="v3-meteor" style="animation-delay:-13s" d="M232 29l17 7"/></g>'
     return art
 
+@lru_cache(maxsize=128)
 def eclipse_geometry(now):
     """Approximate local apparent solar overlap and geocentric lunar umbra.
     Not a contact-time prediction or a safe-solar-viewing guide.
@@ -138,35 +139,41 @@ def observatory_svg(now,palette,weather):
     solar,lunar=eclipse_geometry(now)
     lines=["Sunrise "+day.sunrise.strftime("%H:%M")+"  /  Sunset "+day.sunset.strftime("%H:%M")+" BRT",
            f"Moon: {phase_name} | {phase*100:.0f}% lit | altitude {moon.altitude:.0f} deg",
-           "Planets above 5 deg: "+(", ".join(n for n,_,_ in planets) or "None"),
+           "Planets above 5 deg (not guaranteed visible): "+(", ".join(n for n,_,_ in planets) or "None"),
            "Meteor season: "+(meteor_season(now) or "No selected shower"),
-           "Moonrise "+moon.next_rise.strftime("%d %b %H:%M")+" / Moonset "+moon.next_set.strftime("%d %b %H:%M")+" BRT"]
+           "Next moonrise "+moon.next_rise.strftime("%d %b %H:%M")+" / moonset "+moon.next_set.strftime("%d %b %H:%M")+" BRT"]
     if solar or lunar: lines.append("Approximate eclipse geometry active")
     if weather:
         lines.append(f"Model: {weather.time.astimezone(ZONE):%d %b %H:%M} BRT | {weather.label} | {weather.temperature:.1f} C")
         values=[("Feels like",weather.apparent," C"),("Pressure",weather.pressure," hPa"),("UV",weather.uv,""),("Visibility",None if weather.visibility is None else weather.visibility/1000," km")]
         lines.append(" / ".join(f"{n}: {v:.1f}{u}" for n,v,u in values if v is not None) or "Extended model data unavailable")
-        values=[("Rain/interval",weather.precipitation," mm"),("Radiation",weather.radiation," W/m2"),("Soil moisture",weather.soil," m3/m3"),("Aerosol AOD",weather.aerosol,"")]
+        values=[("Rain/"+(f"{weather.interval_seconds//60} min" if weather.interval_seconds else "interval"),weather.precipitation," mm"),("Radiation",weather.radiation," W/m2"),("Soil moisture",weather.soil," m3/m3"),("Aerosol AOD",weather.aerosol,"")]
         lines.append(" / ".join(f"{n}: {v:.2g}{u}" for n,v,u in values if v is not None) or "Additional data unavailable")
+        if weather.aerosol_time is not None:
+            lines.append(f"Aerosol model: {weather.aerosol_time.astimezone(ZONE):%d %b %H:%M} BRT")
     else:
         lines.append("Weather unavailable; astronomical calculation remains active")
-    # Sample actual solar positions through today's above-horizon arc.
+    # Altitude versus elapsed daylight time, unlike the decorative window projection.
     points=[]
     span=(day.sunset-day.sunrise).total_seconds()
-    for i in range(25):
-        t=day.sunrise+timedelta(seconds=span*i/24)
-        x,y=project_sky(*position(ephem.Sun(observer_at(t))))
-        points.append(f"{x:.2f},{y:.2f}")
+    for i in range(49):
+        t=day.sunrise+timedelta(seconds=span*i/48)
+        alt,_=position(ephem.Sun(observer_at(t)))
+        points.append(f"{20+280*i/48:.2f},{90-max(0,alt)*.85:.2f}")
     from html import escape
-    text=''.join(f'<text x="34" y="{78+i*23}" font-size="13">{escape(line)}</text>' for i,line in enumerate(lines))
-    phases=''.join(f'<g transform="translate({34+i*212} 309)"><circle cx="9" cy="-4" r="6" fill="#F4CE91" opacity="{.4 if name=="New" else .85}"/><text x="22" font-size="12">{name} · {event:%d %b}</text></g>' for i,(name,event) in enumerate(upcoming_phases(now)))
+    text=''.join(f'<text x="34" y="{190+i*23}" font-size="14">{escape(line)}</text>' for i,line in enumerate(lines))
+    icons={"New":'', "Full":'<circle r="6" fill="#F4CE91"/>',
+           "First quarter":'<path d="M0-6A6 6 0 0 0 0 6Z" fill="#F4CE91"/>',
+           "Last quarter":'<path d="M0-6A6 6 0 0 1 0 6Z" fill="#F4CE91"/>'}
+    phases=''.join(f'<g transform="translate({34+i*212} 458)"><g transform="translate(9 -4)"><circle r="6" fill="#263443" stroke="#C2CCDB" stroke-width=".5"/>{icons[name]}</g><text x="22" font-size="12">{name} · {event:%d %b}</text></g>' for i,(name,event) in enumerate(upcoming_phases(now)))
     sun=ephem.Sun(observer_at(now)); alt,az=position(sun)
-    x,y=project_sky(alt,az)
-    marker=f'<circle cx="{x}" cy="{y}" r="4" fill="#F4CE91"/>' if alt>0 else ""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-label="Sky Observatory, Araguari">'
-            f'<rect x="1" y="1" width="898" height="358" rx="12" fill="#{palette["bg1"]}" stroke="#{palette["border"]}"/>'
+    x=20+280*(local-day.sunrise).total_seconds()/span
+    y=90-max(0,alt)*.85
+    marker=f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4" fill="#F4CE91"/>' if day.sunrise<=local<=day.sunset else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-label="Sky Observatory, Araguari">'
+            f'<rect x="1" y="1" width="898" height="498" rx="12" fill="#{palette["bg1"]}" stroke="#{palette["border"]}"/>'
             f'<g fill="#{palette["text"]}" font-family="system-ui,Arial,sans-serif"><text x="34" y="32" font-size="22" font-weight="bold" fill="#{palette["title"]}">Sky Observatory</text>'
             f'<text x="34" y="51" font-size="11">Araguari, Brazil | sampled {local:%d %b %Y %H:%M} BRT</text>{text}'
-            '<g transform="translate(630 55) scale(.72)"><path d="M20 87H300" stroke="#8C9DAB" opacity=".6"/><polyline points="'+ " ".join(points)+'" fill="none" stroke="#F4CE91" stroke-dasharray="3 3"/>'+marker+
-            '<text x="20" y="106" font-size="11">W</text><text x="294" y="106" font-size="11">E</text></g>'
-            '<path d="M34 281H866" stroke="#8C9DAB" opacity=".5"/><text x="34" y="296" font-size="10" opacity=".85">NEXT LUNAR PHASES · BRT</text>'+phases+'<text x="34" y="342" font-size="10" opacity=".8">Calculated sky / artistic projection | Open-Meteo weather and CAMS aerosol model | IMO seasonal windows</text></g></svg>')
+            '<g transform="translate(34 65)"><path d="M20 90H300" stroke="#8C9DAB" opacity=".6"/><polyline points="'+ " ".join(points)+'" fill="none" stroke="#F4CE91" stroke-dasharray="3 3"/>'+marker+
+            '<text x="20" y="106" font-size="10">Sunrise</text><text x="300" y="106" text-anchor="end" font-size="10">Sunset</text><text x="320" y="28" font-size="12">Solar altitude through the day</text><text x="320" y="48" font-size="11">Calculated, not a directional sky map</text></g>'
+            '<path d="M34 430H866" stroke="#8C9DAB" opacity=".5"/><text x="34" y="445" font-size="10" opacity=".85">NEXT LUNAR PHASES · BRT</text>'+phases+'<text x="34" y="485" font-size="10" opacity=".8">Calculated sky / artistic projection | Open-Meteo weather and CAMS aerosol model | IMO seasonal windows</text></g></svg>')

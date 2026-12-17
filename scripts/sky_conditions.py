@@ -48,6 +48,8 @@ class Weather:
     soil: float | None = None
     wetness: float | None = None  # dimensionless history-derived visual proxy
     aerosol: float | None = None
+    aerosol_time: datetime | None = None
+    interval_seconds: int | None = None
 
     @property
     def label(self):
@@ -77,6 +79,8 @@ def recent_wetness(payload, now):
     return min(1, sum(v*math.exp(-age/4) for age,v in samples.values())/5)
 
 def parse_weather(payload, now):
+    if not isinstance(payload, dict) or not isinstance(payload.get("current"), dict):
+        raise ValueError("Missing current weather object")
     c = payload["current"]
     timestamp = datetime.fromisoformat(c["time"])
     timestamp = (timestamp.replace(tzinfo=timezone.utc) if timestamp.tzinfo is None
@@ -87,12 +91,12 @@ def parse_weather(payload, now):
     code, temp, cloud = c["weather_code"], c["temperature_2m"], c["cloud_cover"]
     if type(code) is not int or code not in CODES:
         raise ValueError("Unsupported WMO code")
-    if not all(type(v) in (float,int) and math.isfinite(v) for v in (temp,cloud)):
+    if not all(type(v) in (float,int) for v in (temp,cloud)):
         raise ValueError("Invalid model values")
     if not -80 <= temp <= 65 or not 0 <= cloud <= 100:
         raise ValueError("Out-of-range model values")
     dew = c.get('dew_point_2m')
-    dew = float(dew) if type(dew) in (int,float) and math.isfinite(dew) and -100 <= dew <= temp + 1 else None
+    dew = float(dew) if type(dew) in (int,float) and -100 <= dew <= temp + 1 and math.isfinite(dew) else None
     return Weather(timestamp,float(temp),code,float(cloud),
                    optional_number(c.get('wind_speed_10m'), 500),
                    optional_number(c.get('wind_direction_10m'), 360),
@@ -100,12 +104,13 @@ def parse_weather(payload, now):
                    optional_number(c.get('relative_humidity_2m'), 100), dew,
                    (float(c["apparent_temperature"]) if type(c.get("apparent_temperature")) in (int,float) and -100 <= c["apparent_temperature"] <= 80 else None),
                    optional_number(c.get("precipitation"), 500),
-                   optional_number(c.get("surface_pressure"), 1200),
+                   (float(c["surface_pressure"]) if type(c.get("surface_pressure")) in (int,float) and 300 <= c["surface_pressure"] <= 1100 else None),
                    optional_number(c.get("visibility"), 100000),
                    optional_number(c.get("shortwave_radiation"), 1500),
                    optional_number(c.get("uv_index"), 30),
                    optional_number(c.get("soil_moisture_0_to_1cm"), 1),
-                   recent_wetness(payload, now))
+                   recent_wetness(payload, now),
+                   interval_seconds=c["interval"] if type(c.get("interval")) is int and 60 <= c["interval"] <= 3600 else None)
 
 def fetch_weather(now):
     base = {"latitude":LATITUDE,"longitude":LONGITUDE,
@@ -138,7 +143,8 @@ def enrich_air(weather, now):
         t=t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
         if not -900 <= (now.astimezone(timezone.utc)-t).total_seconds() <= 7200:
             return weather
-        return replace(weather,aerosol=optional_number(c.get("aerosol_optical_depth"),5))
+        aod=optional_number(c.get("aerosol_optical_depth"),5)
+        return replace(weather,aerosol=aod,aerosol_time=t if aod is not None else None)
     except (OSError, URLError, ValueError, KeyError, TypeError, OverflowError):
         return weather
 
