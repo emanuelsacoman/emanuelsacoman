@@ -234,7 +234,7 @@ def header_values(season, now, weather=None):
         "winter": '<path d="M96 0V16M89 4L103 12M103 4L89 12" stroke="#BCD9E8" stroke-width="1.6"/>',
     }[season]
     return {
-        "WORKSTATION":workstation(p,holiday_for(local)=="programmer"),
+        "WORKSTATION":workstation(p,local,holiday_for(local)),
         "WORKSTATION_CSS":WORKSTATION_CSS,
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
         "WIND_CSS":wind_css(weather),

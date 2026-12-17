@@ -265,3 +265,17 @@ keyboard lighting and mouse. Programmer's Day retains a dedicated editor
 scene without the previous overlay. The code is decorative, not executed.
 Reduced-motion users see a stable editor. The Lofi Radio link and original
 activity widgets remain. The README now references 20 seasonal assets.
+
+## EvS Workstation Scenes
+
+Ten eight-second decorative scenes rotate in an 80-second CSS loop. The first
+scene advances with each Brasília 15-minute slot, so reloads after a generation
+can start at a different scene. Six project-inspired screens (Lofi Radio,
+Deckfall, Square Waves, Café Sacoman, CodeBucket, Earth Jukebox), generic code,
+a fictional terminal and two daily phrases are included. On a deterministic
+10% of local dates, the terminal slot is replaced by one of six rare screens
+(Pong, Snake, DOS, Matrix, Jarvis, glitch); probabilities refer to days, not
+visits. Festive dates override the loop with a dedicated message. Reduced
+motion freezes the first scene. Project code, terminal and player are artistic
+illustrations, not executable code, real logs or live music playback. All
+four themes use the same local selection and seasonal accents.
