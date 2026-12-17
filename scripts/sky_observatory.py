@@ -1,9 +1,9 @@
 """Bounded astronomical decorations; whole-sky artistic projection, not a camera."""
-from datetime import timedelta
+from datetime import timedelta, timezone
 from functools import lru_cache
 import math
 import ephem
-from solar_conditions import observer_at, project_sky, sun_altitude, solar_day
+from solar_conditions import observer_at, project_sky, sun_altitude, solar_day, as_local
 from sky_conditions import moon_phase, ZONE, RAIN, FOG, SNOW
 from lunar_conditions import lunar_sky
 
@@ -123,6 +123,12 @@ def eclipse_art(now):
         art+=f'<circle id="lunar-eclipse-estimate" cx="{x}" cy="{y}" r="13.9" fill="#A14F42" opacity="{.8*lunar:.3f}"/>'
     return art
 
+def upcoming_phases(now):
+    date=ephem.Date(now.astimezone(timezone.utc))
+    events=(("New",ephem.next_new_moon(date)),("First quarter",ephem.next_first_quarter_moon(date)),
+            ("Full",ephem.next_full_moon(date)),("Last quarter",ephem.next_last_quarter_moon(date)))
+    return sorted(((name,as_local(event)) for name,event in events),key=lambda item:item[1])
+
 def observatory_svg(now,palette,weather):
     local=now.astimezone(ZONE)
     day=solar_day(local.date())
@@ -133,7 +139,8 @@ def observatory_svg(now,palette,weather):
     lines=["Sunrise "+day.sunrise.strftime("%H:%M")+"  /  Sunset "+day.sunset.strftime("%H:%M")+" BRT",
            f"Moon: {phase_name} | {phase*100:.0f}% lit | altitude {moon.altitude:.0f} deg",
            "Planets above 5 deg: "+(", ".join(n for n,_,_ in planets) or "None"),
-           "Meteor season: "+(meteor_season(now) or "No selected shower")]
+           "Meteor season: "+(meteor_season(now) or "No selected shower"),
+           "Moonrise "+moon.next_rise.strftime("%d %b %H:%M")+" / Moonset "+moon.next_set.strftime("%d %b %H:%M")+" BRT"]
     if solar or lunar: lines.append("Approximate eclipse geometry active")
     if weather:
         lines.append(f"Model: {weather.time.astimezone(ZONE):%d %b %H:%M} BRT | {weather.label} | {weather.temperature:.1f} C")
@@ -152,13 +159,14 @@ def observatory_svg(now,palette,weather):
         points.append(f"{x:.2f},{y:.2f}")
     from html import escape
     text=''.join(f'<text x="34" y="{78+i*23}" font-size="13">{escape(line)}</text>' for i,line in enumerate(lines))
+    phases=''.join(f'<g transform="translate({34+i*212} 309)"><circle cx="9" cy="-4" r="6" fill="#F4CE91" opacity="{.4 if name=="New" else .85}"/><text x="22" font-size="12">{name} · {event:%d %b}</text></g>' for i,(name,event) in enumerate(upcoming_phases(now)))
     sun=ephem.Sun(observer_at(now)); alt,az=position(sun)
     x,y=project_sky(alt,az)
     marker=f'<circle cx="{x}" cy="{y}" r="4" fill="#F4CE91"/>' if alt>0 else ""
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="275" viewBox="0 0 900 275" role="img" aria-label="Sky Observatory, Araguari">'
-            f'<rect x="1" y="1" width="898" height="273" rx="12" fill="#{palette["bg1"]}" stroke="#{palette["border"]}"/>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-label="Sky Observatory, Araguari">'
+            f'<rect x="1" y="1" width="898" height="358" rx="12" fill="#{palette["bg1"]}" stroke="#{palette["border"]}"/>'
             f'<g fill="#{palette["text"]}" font-family="system-ui,Arial,sans-serif"><text x="34" y="32" font-size="22" font-weight="bold" fill="#{palette["title"]}">Sky Observatory</text>'
             f'<text x="34" y="51" font-size="11">Araguari, Brazil | sampled {local:%d %b %Y %H:%M} BRT</text>{text}'
-            '<g transform="translate(579 99) scale(.9)"><path d="M20 87H300" stroke="#8C9DAB" opacity=".6"/><polyline points="'+ " ".join(points)+'" fill="none" stroke="#F4CE91" stroke-dasharray="3 3"/>'+marker+
+            '<g transform="translate(630 55) scale(.72)"><path d="M20 87H300" stroke="#8C9DAB" opacity=".6"/><polyline points="'+ " ".join(points)+'" fill="none" stroke="#F4CE91" stroke-dasharray="3 3"/>'+marker+
             '<text x="20" y="106" font-size="11">W</text><text x="294" y="106" font-size="11">E</text></g>'
-            '<text x="34" y="253" font-size="10" opacity=".8">Calculated sky / artistic projection | Open-Meteo weather and CAMS aerosol model | IMO seasonal windows</text></g></svg>')
+            '<path d="M34 281H866" stroke="#8C9DAB" opacity=".5"/><text x="34" y="296" font-size="10" opacity=".85">NEXT LUNAR PHASES · BRT</text>'+phases+'<text x="34" y="342" font-size="10" opacity=".8">Calculated sky / artistic projection | Open-Meteo weather and CAMS aerosol model | IMO seasonal windows</text></g></svg>')

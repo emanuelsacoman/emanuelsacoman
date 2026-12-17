@@ -44,8 +44,10 @@ def exterior_art(now,weather):
     wet=weather.wetness or 0
     if weather.precipitation is not None and weather.code in RAIN:
         wet=max(wet,min(1,weather.precipitation/2))
-    if weather.radiation is not None and weather.code not in RAIN:
-        wet*=1-min(.65,weather.radiation/1400)
+    if weather.code not in RAIN:
+        drying=(weather.radiation or 0)/1400 + max(0,weather.temperature-20)/90
+        if weather.humidity is not None: drying+=max(0,65-weather.humidity)/180
+        wet*=1-min(.8,drying)
     if wet>.09:
         parts.append(f'<g id="residual-puddles" fill="#ADC7CB" opacity="{.12+wet*.33:.3f}"><ellipse cx="126" cy="181" rx="{12+wet*24:.1f}" ry="{1+wet*3:.1f}"/><ellipse cx="218" cy="174" rx="{5+wet*14:.1f}" ry="{1+wet*2:.1f}"/></g>')
     if clear_sky(weather) and 16<=weather.temperature<=34:
@@ -53,7 +55,18 @@ def exterior_art(now,weather):
             parts.append('<g id="nature-birds" class="v3-bird" fill="none" stroke="#B6C7CB" stroke-width="1"><path d="M103 55q4-5 8 0q4-5 8 0M134 64q3-4 6 0q3-4 6 0"/></g>')
         if state=="Civil dawn" and weather.humidity is not None and weather.humidity>=85:
             parts.append('<g id="nature-dew" fill="#DCEBE5" opacity=".6"><circle cx="60" cy="174" r="1.2"/><circle cx="186" cy="179" r="1.2"/><circle cx="259" cy="171" r="1.2"/></g>')
+    if clear_sky(weather) and state=="Night" and weather.temperature>=22:
+        parts.append('<g id="nature-cricket" transform="translate(89 181)" fill="#879878" opacity=".65"><ellipse rx="3.8" ry="1.8"/><path d="M-1 0l-4 -3M2 0l3 -3M3 -1l5 -4" stroke="#879878" stroke-width=".65" fill="none"/></g>')
     return "".join(parts)
+
+def barometer_art(weather):
+    if weather is None or weather.pressure is None:
+        return ""
+    # Surface pressure, not sea-level pressure or a weather forecast.
+    angle=max(-110,min(110,(weather.pressure-940)*2))
+    return (f'<g id="shelf-barometer" transform="translate(115 38)"><circle r="10" fill="#B99B77" stroke="#E4CFAB" stroke-width=".6"/>'
+            '<circle r="7.5" fill="#273A37"/><path d="M-5 3L-6 0M0-6V-4M5 3L6 0" stroke="#DCCAA9" stroke-width=".7"/>'
+            f'<path d="M0 1V-5" transform="rotate({angle:.1f})" stroke="#F0D5A7" stroke-width=".9" stroke-linecap="round"/><circle r="1" fill="#F0D5A7"/><path d="M-7 10H7" stroke="#B99B77" stroke-width="2"/><title>Surface pressure {weather.pressure:.0f} hPa</title></g>')
 
 def glass_reflection(now,weather):
     if solar_state(now) not in ("Night","Civil dusk"): return ""

@@ -12,8 +12,8 @@ from detect_season import transitions, detect_season
 from sky_conditions import moon_phase, moon_svg, cloud_svg, weather_overlay, SNOW, RAIN, FOG
 from special_dates import is_programmer_day, is_coffee_day
 from wind_conditions import wind_css
-from sky_observatory import night_sky_art, eclipse_art, observatory_svg
-from environment_art import CSS as ENV_CSS, light_art, exterior_art, glass_reflection
+from sky_observatory import night_sky_art, eclipse_art, eclipse_geometry, observatory_svg
+from environment_art import CSS as ENV_CSS, light_art, exterior_art, glass_reflection, barometer_art
 from workstation import workstation, CSS as WORKSTATION_CSS
 from easter_eggs import egg_art, foreground_egg_art, CSS as EGG_CSS
 from room_environment import thermal_mode, appliance_art, drink_art, glass_art, shadow_art, CSS as ROOM_CSS
@@ -203,7 +203,10 @@ def header_values(season, now, weather=None):
         celestial = ""  # Sun is below the horizon in civil twilight.
     if moon.above_horizon:
         x, y = moon_window_position(moon)
-        celestial += moon_svg(phase[0], phase[1], x, y, daylight=state=="Daylight")
+        lunar_art = moon_svg(phase[0], phase[1], x, y, daylight=state=="Daylight")
+        if eclipse_geometry(now)[0]:
+            lunar_art = '<g opacity="0">' + lunar_art + '</g>'
+        celestial += lunar_art
     celestial += eclipse_art(now)
     if weather is not None:
         visibility = max(.12, 1-.86*weather.cloud/100)
@@ -213,7 +216,7 @@ def header_values(season, now, weather=None):
     indoor_eggs, sky_eggs = egg_art(now, state, weather, p["icon"])
     celestial += sky_eggs
     outdoor = ""
-    if season == "summer" and state in ("Civil dusk","Night") and (weather is None or weather.code not in RAIN | FOG | SNOW):
+    if state in ("Civil dusk","Night") and weather is not None and weather.temperature>=20 and weather.humidity is not None and weather.humidity>=65 and weather.code not in RAIN | FOG | SNOW:
         outdoor = ''.join(f'<g transform="translate({20+(i*47)%280} {115+(i*19)%65})"><circle r="1.8" fill="#F8E995" class="firefly" style="animation-delay:-{i*.71}s"/></g>' for i in range(11))
     elif season == "summer" and state == "Daylight" and (weather is None or weather.code not in RAIN | FOG | SNOW):
         outdoor = '<g class="cloud" fill="#F4CE71"><path d="M136 110q-8-10-9-1q0 6 9 2q9 4 9-2q-1-9-9 1Z"/><path d="M200 132q-6-8-7-1q0 5 7 2q7 3 7-2q-1-7-7 1Z"/></g>'
@@ -243,7 +246,7 @@ def header_values(season, now, weather=None):
         "SKY_TOP":top,"SKY_BOTTOM":bottom,"CELESTIAL":celestial + cloud_svg(weather, period),
         "WIND_CSS":wind_css(weather),
         "EGG_CSS":EGG_CSS, "INDOOR_EGGS":indoor_eggs,
-        "ROOM_CSS":ROOM_CSS + ENV_CSS, "SUNLIGHT":light_art(now,weather), "GLASS_REFLECTION":glass_reflection(now,weather), "CONDENSATION":glass_art(weather,state),
+        "ROOM_CSS":ROOM_CSS + ENV_CSS, "SUNLIGHT":light_art(now,weather), "GLASS_REFLECTION":glass_reflection(now,weather), "BAROMETER":barometer_art(weather), "CONDENSATION":glass_art(weather,state),
         "SOLAR_SHADOWS":shadow_art(now,weather), "APPLIANCE":appliance_art(mode),
         "DRINK":drink_art(mode), "DEFAULT_DRINK_OPACITY":"1" if mode=="neutral" else "0",
         "SNOW_OPACITY":"1" if weather is not None and weather.code in SNOW else "0",

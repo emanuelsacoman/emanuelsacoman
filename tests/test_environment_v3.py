@@ -7,8 +7,8 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from sky_conditions import Weather, parse_weather, recent_wetness, weather_overlay
-from sky_observatory import sky_objects, night_sky_art, meteor_season, eclipse_geometry
-from environment_art import exterior_art, light_art
+from sky_observatory import sky_objects, night_sky_art, meteor_season, eclipse_geometry, upcoming_phases
+from environment_art import exterior_art, light_art, barometer_art
 from room_environment import thermal_mode
 from solar_conditions import solar_day
 from living_studio import render_studio, PALETTES
@@ -47,6 +47,20 @@ class EnvironmentV3Test(unittest.TestCase):
         _,lunar=eclipse_geometry(datetime(2025,3,14,6,59,tzinfo=timezone.utc))
         self.assertGreater(lunar,.5)
         self.assertEqual(eclipse_geometry(self.now)[1],0)
+    def test_local_solar_eclipse_and_lunar_calendar(self):
+        solar,_=eclipse_geometry(datetime(2023,10,14,19,47,tzinfo=timezone.utc))
+        self.assertIsNotNone(solar)
+        self.assertIsNone(eclipse_geometry(self.now)[0])
+        phases=upcoming_phases(self.now)
+        self.assertEqual(len(phases),4)
+        self.assertTrue(all(t>self.now for _,t in phases))
+        self.assertEqual(phases,sorted(phases,key=lambda item:item[1]))
+    def test_barometer_and_nature(self):
+        w=Weather(self.now,24,0,0,humidity=85,pressure=940)
+        self.assertIn("940 hPa",barometer_art(w))
+        self.assertNotIn("shelf-barometer",barometer_art(replace(w,pressure=None)))
+        self.assertIn("nature-cricket",exterior_art(self.now,w))
+        self.assertNotIn("nature-cricket",exterior_art(self.now,replace(w,code=61)))
     def test_rain_density_light_and_wetness(self):
         w=Weather(self.now,23,61,80,precipitation=.1)
         self.assertLess(weather_overlay(w).count('class="weather-rain"'),weather_overlay(replace(w,precipitation=3)).count('class="weather-rain"'))
