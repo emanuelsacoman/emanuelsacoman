@@ -23,7 +23,7 @@
 
 <h3 align="left"><img src="./assets/seasons/spring/section-about.svg" width="100%" alt="👨‍💻 About me" /></h3>
 
-<p align="left">My name is Emanuel, and I'm from Brazil. Need a soundtrack for your next coding or study session? <a href="https://lofiradio.web.app/">Play Lofi Radio in your browser</a> — no sign-up needed.</p>
+<p align="left">My name is Emanuel, and I'm from Brazil.</p>
 
 <p align="left">  
   • 👋 I'm a software engineer passionate about building intuitive and efficient applications.<br>
