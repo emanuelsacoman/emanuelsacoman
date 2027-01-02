@@ -1,7 +1,6 @@
 import sys
 import unittest
 import tempfile
-import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -73,7 +72,13 @@ class FooterTest(unittest.TestCase):
             for season in SEASONS:
                 rel = Path("assets/seasons") / season / "footer-dynamic.svg"
                 (root / rel).parent.mkdir(parents=True)
-                shutil.copy(ROOT / rel, root / rel)
+                # Use a fixed input, independent of the last scheduled render.
+                (root / rel).write_text(
+                    '<svg xmlns="http://www.w3.org/2000/svg">'
+                    '<text id="season-message">Fixture: before update</text>'
+                    '</svg>',
+                    encoding="utf-8",
+                )
             now = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
             self.assertEqual(update_footers(now, root), 4)
             self.assertEqual(update_footers(now, root), 0)
